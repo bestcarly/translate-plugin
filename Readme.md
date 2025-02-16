@@ -87,6 +87,7 @@ git clone https://github.com/bestcarly/translate-plugin.git
   * 自定义语言选项
 
 ## ⚙️ 项目结构
+```
 translate-ai/
 ├── manifest.json # 扩展配置
 ├── background.js # 后台服务
@@ -102,7 +103,7 @@ translate-ai/
 └── history/ # 历史记录
 ├── history.html
 └── history.js
-
+```
 ## 🤝 贡献指南
 
 欢迎贡献代码，提出问题或建议！
