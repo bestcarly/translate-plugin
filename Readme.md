@@ -38,8 +38,7 @@
 ### 安装
 1. 克隆仓库
 ```
-bash
-git clone https://github.com/yourusername/translate-ai.git
+git clone https://github.com/bestcarly/translate-plugin.git
 ```
 
 2. 在 Chrome 中加载
@@ -126,8 +125,3 @@ translate-ai/
 - [Ollama](https://ollama.ai/) - 提供本地 LLM 服务
 - [OpenAI](https://openai.com/) - 提供 GPT API
 - 所有项目贡献者
-
-## 📮 联系方式
-
-- 提交 Issue: [GitHub Issues](https://github.com/yourusername/translate-ai/issues)
-- 项目主页: [GitHub](https://github.com/yourusername/translate-ai)
