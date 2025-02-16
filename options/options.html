@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Translate-AI 设置</title>
+    <link rel="stylesheet" href="options.css">
+</head>
+<body>
+    <div class="container">
+        <h1>Translate-AI 设置</h1>
+        
+        <section>
+            <h2>LLM 服务配置</h2>
+            <div class="form-group">
+                <label for="serviceType">服务类型</label>
+                <select id="serviceType">
+                    <option value="ollama">Ollama 本地服务</option>
+                    <option value="openai">OpenAI 兼容服务</option>
+                </select>
+            </div>
+            
+            <!-- OpenAI 兼容服务配置 -->
+            <div id="openaiConfig">
+                <div class="form-group">
+                    <label for="apiKey">API 密钥</label>
+                    <input type="password" id="apiKey">
+                </div>
+                <div class="form-group">
+                    <label for="endpoint">服务地址</label>
+                    <input type="url" id="endpoint">
+                </div>
+                <div class="form-group">
+                    <label for="model">模型选择</label>
+                    <select id="model">
+                        <option value="gpt-3.5-turbo">GPT-3.5-Turbo</option>
+                        <option value="gpt-4">GPT-4</option>
+                        <option value="gpt-4-turbo">GPT-4-Turbo</option>
+                        <option value="custom">自定义模型</option>
+                    </select>
+                </div>
+                <div class="form-group" id="customModelGroup" style="display: none;">
+                    <label for="customModel">自定义模型名称</label>
+                    <input type="text" id="customModel" placeholder="输入模型名称">
+                </div>
+            </div>
+
+            <!-- Ollama 服务配置 -->
+            <div id="ollamaConfig" style="display: none;">
+                <div class="form-group">
+                    <label for="ollamaEndpoint">Ollama 服务地址</label>
+                    <input type="url" id="ollamaEndpoint" value="http://localhost:11434/">
+                </div>
+                <div class="form-group">
+                    <label for="ollamaModel">Ollama 模型选择</label>
+                    <select id="ollamaModel">
+                        <option value="">加载中...</option>
+                    </select>
+                    <button id="refreshOllamaModels" class="secondary-button">刷新模型列表</button>
+                </div>
+            </div>
+            <div class="form-group">
+                <label for="maxTokens">最大 Token 数</label>
+                <input type="number" id="maxTokens" value="2000" min="100" max="8000">
+                <span class="help-text">此值同时控制单次翻译的最大字符数，建议值: 1000-4000</span>
+            </div>
+            <button id="testConnection">测试连接</button>
+        </section>
+
+        <section>
+            <h2>界面设置</h2>
+            <div class="form-group">
+                <label for="backgroundColor">背景颜色</label>
+                <input type="color" id="backgroundColor">
+            </div>
+            <div class="form-group">
+                <label for="opacity">透明度</label>
+                <input type="range" id="opacity" min="0" max="1" step="0.1">
+            </div>
+            <div class="form-group">
+                <label for="textColor">文字颜色</label>
+                <input type="color" id="textColor">
+            </div>
+        </section>
+
+        <section>
+            <h2>识别方式</h2>
+            <div class="form-group">
+                <label>
+                    <input type="checkbox" id="hoverEnabled">
+                    鼠标悬停翻译
+                </label>
+            </div>
+            <div class="form-group">
+                <label>
+                    <input type="checkbox" id="selectionEnabled">
+                    选中文本翻译
+                </label>
+            </div>
+        </section>
+
+        <section>
+            <h2>响应设置</h2>
+            <div class="form-group">
+                <label for="hoverDelay">悬停延迟 (毫秒)</label>
+                <input type="number" id="hoverDelay" min="500" max="5000" step="100" value="2000">
+                <span class="help-text">鼠标悬停多久后触发翻译</span>
+            </div>
+            <div class="form-group">
+                <label for="translationCooldown">翻译冷却 (毫秒)</label>
+                <input type="number" id="translationCooldown" min="500" max="5000" step="100" value="2000">
+                <span class="help-text">两次翻译之间的最小间隔</span>
+            </div>
+            <div class="form-group">
+                <label for="debounceDelay">防抖延迟 (毫秒)</label>
+                <input type="number" id="debounceDelay" min="100" max="1000" step="50" value="300">
+                <span class="help-text">合并快速连续操作的时间间隔</span>
+            </div>
+        </section>
+
+        <section>
+            <h2>翻译设置</h2>
+            <div class="form-group">
+                <label for="targetLanguage">目标语言</label>
+                <select id="targetLanguage">
+                    <option value="zh-CN" selected>简体中文</option>
+                    <option value="zh-TW">繁体中文</option>
+                    <option value="en">英语</option>
+                    <option value="ja">日语</option>
+                    <option value="ko">韩语</option>
+                    <option value="fr">法语</option>
+                    <option value="de">德语</option>
+                    <option value="es">西班牙语</option>
+                    <option value="ru">俄语</option>
+                    <option value="custom">自定义语言</option>
+                </select>
+            </div>
+            <div class="form-group" id="customLanguageGroup" style="display: none;">
+                <label for="customLanguage">自定义语言名称</label>
+                <input type="text" id="customLanguage" placeholder="请输入目标语言名称">
+                <span class="help-text">例如：泰语、越南语等</span>
+            </div>
+        </section>
+
+        <button id="save">保存设置</button>
+    </div>
+    <script src="options.js"></script>
+</body>
+</html> 
