@@ -5,12 +5,18 @@
   "description": "基于 LLM 的智能翻译插件",
   "permissions": [
     "storage",
-    "activeTab"
+    "tabs",
+    "activeTab",
+    "scripting",
+    "contextMenus",
+    "notifications"
+  ],
+  "optional_permissions": [
+    "cookies",
+    "webRequest"
   ],
   "host_permissions": [
-    "<all_urls>",
-    "https://dashscope.aliyuncs.com/*",
-    "https://api.openai.com/*"
+    "<all_urls>"
   ],
   "action": {
     "default_popup": "popup/popup.html",
@@ -21,9 +27,6 @@
     }
   },
   "options_page": "options/options.html",
-  "chrome_url_overrides": {
-    "history": "history/history.html"
-  },
   "background": {
     "service_worker": "background.js"
   },
@@ -31,6 +34,17 @@
     {
       "matches": ["<all_urls>"],
       "js": ["content.js"]
+    },
+    {
+      "matches": ["<all_urls>"],
+      "css": ["security/security-overlay.css"],
+      "js": ["security/security-overlay.js"]
+    }
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": ["translator/translator.html"],
+      "matches": ["<all_urls>"]
     }
   ]
 } 

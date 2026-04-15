@@ -32,6 +32,8 @@
                 <div class="form-group">
                     <label for="model">模型选择</label>
                     <select id="model">
+                        <option value="qwen-plus-latest">qwen-plus-latest</option>
+                        <option value="qwen-max-latest">qwen-max-latest</option>
                         <option value="gpt-3.5-turbo">GPT-3.5-Turbo</option>
                         <option value="gpt-4">GPT-4</option>
                         <option value="gpt-4-turbo">GPT-4-Turbo</option>
@@ -95,6 +97,13 @@
                     <input type="checkbox" id="selectionEnabled">
                     选中文本翻译
                 </label>
+            </div>
+            <div class="form-group">
+                <label>
+                    <input type="checkbox" id="cookieDetectionEnabled">
+                    Cookie 检测
+                </label>
+                <span class="help-text">检测页面 cookie 状态，可能影响翻译性能</span>
             </div>
         </section>
 

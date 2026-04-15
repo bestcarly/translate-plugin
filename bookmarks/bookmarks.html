@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>我的收藏</title>
+    <link rel="stylesheet" href="bookmarks.css">
+</head>
+<body>
+    <div class="container">
+        <h1>我的收藏</h1>
+        <div class="bookmarks-grid" id="bookmarksGrid">
+            <!-- 书签卡片将通过 JavaScript 动态添加 -->
+        </div>
+        <div class="status-bar">
+            <span id="statusMessage"></span>
+        </div>
+    </div>
+    <template id="bookmarkTemplate">
+        <div class="bookmark-card">
+            <div class="thumbnail">
+                <img src="" alt="页面预览">
+            </div>
+            <div class="content">
+                <h3 class="title"></h3>
+                <a class="url" target="_blank"></a>
+                <div class="tags-sentiment">
+                    <div class="tags"></div>
+                    <div class="sentiment"></div>
+                </div>
+                <div class="meta">
+                    <span class="date"></span>
+                    <button class="delete-btn">删除</button>
+                </div>
+            </div>
+        </div>
+    </template>
+    <script src="bookmarks.js"></script>
+</body>
+</html> 

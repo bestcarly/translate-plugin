@@ -320,16 +320,21 @@ async function handleTranslation(text, x, y) {
         return null;
     }
 
-    // 先查找历史记录
+    // 获取当前目标语言设置
+    const targetLang = await getCurrentTargetLanguage();
+
+    // 先查找历史记录，传递目标语言
     const historyResult = await chrome.runtime.sendMessage({
         type: 'checkHistory',
-        text: text
+        text: text,
+        targetLanguage: targetLang
     });
 
     if (historyResult && historyResult.translation) {
         console.log('✨ 从历史记录获取翻译:', {
             原文: text,
             译文: historyResult.translation,
+            目标语言: targetLang,
             位置: { x, y }
         });
         return historyResult.translation;
@@ -337,6 +342,7 @@ async function handleTranslation(text, x, y) {
 
     console.log('🔄 请求LLM服务翻译:', {
         原文: text,
+        目标语言: targetLang,
         位置: { x, y }
     });
 
@@ -344,7 +350,8 @@ async function handleTranslation(text, x, y) {
         isTranslating = true;
         const response = await chrome.runtime.sendMessage({
             type: 'translate',
-            text: text
+            text: text,
+            targetLanguage: targetLang
         });
         
         if (response.error) {
@@ -355,6 +362,7 @@ async function handleTranslation(text, x, y) {
         console.log('✅ LLM服务翻译完成:', {
             原文: text,
             译文: response.translation,
+            目标语言: targetLang,
             位置: { x, y }
         });
         lastTranslatedText = text;
@@ -366,6 +374,28 @@ async function handleTranslation(text, x, y) {
     } finally {
         isTranslating = false;
     }
+}
+
+// 获取当前目标语言设置
+async function getCurrentTargetLanguage() {
+    return new Promise((resolve) => {
+        chrome.storage.sync.get(['targetLanguage', 'customLanguage'], (settings) => {
+            const targetLang = settings.targetLanguage === 'custom' ? 
+                settings.customLanguage : 
+                {
+                    'zh-CN': '简体中文',
+                    'zh-TW': '繁体中文',
+                    'en': '英语',
+                    'ja': '日语',
+                    'ko': '韩语',
+                    'fr': '法语',
+                    'de': '德语',
+                    'es': '西班牙语',
+                    'ru': '俄语'
+                }[settings.targetLanguage] || '中文';
+            resolve(targetLang);
+        });
+    });
 }
 
 // 修改防抖处理的翻译显示函数
@@ -402,3 +432,28 @@ window.onerror = function(message, source, lineno, colno, error) {
         error
     });
 };
+
+// 获取所有 cookie
+async function getAllCookies() {
+    try {
+        const response = await chrome.runtime.sendMessage({ type: 'getAllCookies' });
+        return response.cookies || [];
+    } catch (error) {
+        console.error('获取 cookie 失败:', error);
+        return [];
+    }
+}
+
+// 获取指定域名的 cookie
+async function getCookies(domain) {
+    try {
+        const response = await chrome.runtime.sendMessage({ 
+            type: 'getCookies', 
+            domain: domain 
+        });
+        return response.cookies || [];
+    } catch (error) {
+        console.error('获取 cookie 失败:', error);
+        return [];
+    }
+}

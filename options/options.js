@@ -8,6 +8,7 @@ const opacityInput = document.getElementById('opacity');
 const textColorInput = document.getElementById('textColor');
 const hoverEnabledInput = document.getElementById('hoverEnabled');
 const selectionEnabledInput = document.getElementById('selectionEnabled');
+const cookieDetectionEnabledInput = document.getElementById('cookieDetectionEnabled');
 const testConnectionButton = document.getElementById('testConnection');
 const saveButton = document.getElementById('save');
 const customModelGroup = document.getElementById('customModelGroup');
@@ -45,7 +46,7 @@ const languageNames = {
 function loadSettings() {
     chrome.storage.sync.get(null, (items) => {
         // 服务类型设置
-        serviceTypeSelect.value = items.serviceType || 'ollama';
+        serviceTypeSelect.value = items.serviceType || 'openai';
         
         // OpenAI 兼容服务设置
         apiKeyInput.value = items.apiKey || '***REMOVED***';
@@ -77,6 +78,7 @@ function loadSettings() {
         textColorInput.value = items.textColor || '#000000';
         hoverEnabledInput.checked = items.hoverEnabled !== false;
         selectionEnabledInput.checked = items.selectionEnabled !== false;
+        cookieDetectionEnabledInput.checked = items.cookieDetectionEnabled === true;  // 默认关闭
         
         if (items.model === 'custom' && items.customModel) {
             modelSelect.value = 'custom';
@@ -140,6 +142,7 @@ async function saveSettings() {
             textColor: textColorInput.value,
             hoverEnabled: hoverEnabledInput.checked,
             selectionEnabled: selectionEnabledInput.checked,
+            cookieDetectionEnabled: cookieDetectionEnabledInput.checked,
             customModel: modelSelect.value === 'custom' ? customModelInput.value : null,
             hoverDelay: parseInt(hoverDelayInput.value),
             translationCooldown: parseInt(translationCooldownInput.value),
@@ -411,6 +414,28 @@ serviceTypeSelect.addEventListener('change', (e) => {
 });
 
 refreshOllamaModelsButton.addEventListener('click', fetchOllamaModels);
+
+// Cookie 检测开关 — 动态请求/释放 cookies 权限
+cookieDetectionEnabledInput.addEventListener('change', async (e) => {
+    if (e.target.checked) {
+        try {
+            const granted = await chrome.permissions.request({
+                permissions: ['cookies', 'webRequest']
+            });
+            if (!granted) {
+                e.target.checked = false;
+                showMessage('需要授予 Cookie 权限才能启用此功能', true);
+            }
+        } catch (err) {
+            e.target.checked = false;
+            showMessage('请求权限失败: ' + err.message, true);
+        }
+    } else {
+        await chrome.permissions.remove({
+            permissions: ['cookies', 'webRequest']
+        });
+    }
+});
 
 // 添加语言选择变化监听
 targetLanguageSelect.addEventListener('change', (e) => {
