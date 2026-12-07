@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html data-pending>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Translate-AI</title>
+    <script src="../shared/theme-init.js"></script>
+    <link rel="stylesheet" href="../shared/ui.css">
+    <link rel="stylesheet" href="cookies.css">
+</head>
+<body>
+    <main class="page cookies">
+        <div class="page-head">
+            <div class="heading">
+                <h1 data-i18n="nav_cookies"></h1>
+                <p class="site" id="site"></p>
+            </div>
+            <span class="spacer"></span>
+            <button class="btn btn-sm" id="refresh" type="button" data-i18n="refresh"></button>
+        </div>
+
+        <div class="empty" id="grant" hidden>
+            <h2 data-i18n="cookies_grant_title"></h2>
+            <p data-i18n="cookies_grant_text"></p>
+            <button class="btn btn-primary" id="grantBtn" type="button" data-i18n="cookies_grant_action"></button>
+        </div>
+
+        <div class="empty" id="unsupported" hidden>
+            <h2 data-i18n="cookies_unsupported_title"></h2>
+            <p data-i18n="cookies_unsupported_text"></p>
+        </div>
+
+        <div id="content" hidden>
+            <dl class="stats">
+                <div><dd id="statTotal"></dd><dt data-i18n="cookies_total"></dt></div>
+                <div><dd id="statFirst"></dd><dt data-i18n="cookies_first_party"></dt></div>
+                <div><dd id="statThird"></dd><dt data-i18n="cookies_third_party"></dt></div>
+            </dl>
+            <div class="toolbar">
+                <input class="input" id="search" type="search" data-i18n-placeholder="cookies_search" data-i18n-aria-label="cookies_search">
+                <div class="segmented" id="scope">
+                    <label><input type="radio" name="scope" value="all" checked><span data-i18n="filter_all"></span></label>
+                    <label><input type="radio" name="scope" value="first"><span data-i18n="cookies_first_party"></span></label>
+                    <label><input type="radio" name="scope" value="third"><span data-i18n="cookies_third_party"></span></label>
+                </div>
+            </div>
+            <div id="groups"></div>
+        </div>
+    </main>
+    <script type="module" src="cookies.js"></script>
+</body>
+</html>

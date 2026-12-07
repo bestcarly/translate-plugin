@@ -1,39 +1,24 @@
 <!DOCTYPE html>
-<html>
+<html data-pending>
 <head>
     <meta charset="UTF-8">
-    <title>我的收藏</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Translate-AI</title>
+    <script src="../shared/theme-init.js"></script>
+    <link rel="stylesheet" href="../shared/ui.css">
     <link rel="stylesheet" href="bookmarks.css">
 </head>
 <body>
-    <div class="container">
-        <h1>我的收藏</h1>
-        <div class="bookmarks-grid" id="bookmarksGrid">
-            <!-- 书签卡片将通过 JavaScript 动态添加 -->
+    <main class="page bookmarks">
+        <div class="page-head">
+            <h1 data-i18n="nav_bookmarks"></h1>
+            <span class="count" id="count"></span>
+            <span class="spacer"></span>
+            <input class="input search" id="search" type="search" data-i18n-placeholder="search" data-i18n-aria-label="search">
         </div>
-        <div class="status-bar">
-            <span id="statusMessage"></span>
-        </div>
-    </div>
-    <template id="bookmarkTemplate">
-        <div class="bookmark-card">
-            <div class="thumbnail">
-                <img src="" alt="页面预览">
-            </div>
-            <div class="content">
-                <h3 class="title"></h3>
-                <a class="url" target="_blank"></a>
-                <div class="tags-sentiment">
-                    <div class="tags"></div>
-                    <div class="sentiment"></div>
-                </div>
-                <div class="meta">
-                    <span class="date"></span>
-                    <button class="delete-btn">删除</button>
-                </div>
-            </div>
-        </div>
-    </template>
-    <script src="bookmarks.js"></script>
+        <div class="filters" id="filters"></div>
+        <div class="grid" id="grid"></div>
+    </main>
+    <script type="module" src="bookmarks.js"></script>
 </body>
-</html> 
+</html>

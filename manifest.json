@@ -1,50 +1,56 @@
 {
   "manifest_version": 3,
   "name": "Translate-AI",
-  "version": "1.0.0",
-  "description": "基于 LLM 的智能翻译插件",
+  "version": "2.0.0",
+  "description": "__MSG_app_desc__",
+  "default_locale": "en",
+  "minimum_chrome_version": "123",
+  "icons": {
+    "16": "assets/icon-16.png",
+    "48": "assets/icon-48.png",
+    "128": "assets/icon-128.png"
+  },
   "permissions": [
     "storage",
-    "tabs",
     "activeTab",
     "scripting",
     "contextMenus",
-    "notifications"
+    "notifications",
+    "sidePanel",
+    "clipboardWrite"
   ],
   "optional_permissions": [
-    "cookies",
-    "webRequest"
+    "cookies"
   ],
   "host_permissions": [
     "<all_urls>"
   ],
   "action": {
     "default_popup": "popup/popup.html",
+    "default_title": "Translate-AI",
     "default_icon": {
       "16": "assets/icon-16.png",
       "48": "assets/icon-48.png",
       "128": "assets/icon-128.png"
     }
   },
-  "options_page": "options/options.html",
+  "options_ui": {
+    "page": "options/options.html",
+    "open_in_tab": true
+  },
+  "side_panel": {
+    "default_path": "cookies/cookies.html"
+  },
   "background": {
-    "service_worker": "background.js"
+    "service_worker": "background.js",
+    "type": "module"
   },
   "content_scripts": [
     {
       "matches": ["<all_urls>"],
-      "js": ["content.js"]
-    },
-    {
-      "matches": ["<all_urls>"],
-      "css": ["security/security-overlay.css"],
-      "js": ["security/security-overlay.js"]
-    }
-  ],
-  "web_accessible_resources": [
-    {
-      "resources": ["translator/translator.html"],
-      "matches": ["<all_urls>"]
+      "js": ["content/translate.js"],
+      "all_frames": true,
+      "run_at": "document_idle"
     }
   ]
-} 
+}

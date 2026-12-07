@@ -1,0 +1,437 @@
+{
+  "app_desc": {
+    "message": "Open-source AI browser assistant: translate selections and hovered text with your own LLM, collect pages, and inspect cookies."
+  },
+  "nav_translator": {
+    "message": "Translator"
+  },
+  "nav_history": {
+    "message": "History"
+  },
+  "nav_bookmarks": {
+    "message": "Bookmarks"
+  },
+  "nav_cookies": {
+    "message": "Cookie inspector"
+  },
+  "nav_settings": {
+    "message": "Settings"
+  },
+  "copy": {
+    "message": "Copy"
+  },
+  "copied": {
+    "message": "Copied"
+  },
+  "copy_failed": {
+    "message": "Could not copy"
+  },
+  "paste": {
+    "message": "Paste"
+  },
+  "paste_failed": {
+    "message": "Clipboard access was denied"
+  },
+  "clear": {
+    "message": "Clear"
+  },
+  "clear_all": {
+    "message": "Clear all"
+  },
+  "close": {
+    "message": "Close"
+  },
+  "delete": {
+    "message": "Delete"
+  },
+  "deleted": {
+    "message": "Deleted"
+  },
+  "search": {
+    "message": "Search"
+  },
+  "refresh": {
+    "message": "Refresh"
+  },
+  "show": {
+    "message": "Show"
+  },
+  "hide": {
+    "message": "Hide"
+  },
+  "saved": {
+    "message": "Saved"
+  },
+  "show_more": {
+    "message": "Show more"
+  },
+  "no_results": {
+    "message": "No results"
+  },
+  "translate": {
+    "message": "Translate"
+  },
+  "stop": {
+    "message": "Stop"
+  },
+  "translating": {
+    "message": "Translating"
+  },
+  "open_settings": {
+    "message": "Open settings"
+  },
+  "filter_all": {
+    "message": "All"
+  },
+  "lang_auto": {
+    "message": "Detect language"
+  },
+  "lang_custom": {
+    "message": "Other language…"
+  },
+  "lang_custom_placeholder": {
+    "message": "Language name, e.g. Thai"
+  },
+  "status_ready": {
+    "message": "Ready"
+  },
+  "status_unconfigured": {
+    "message": "Model service not set up"
+  },
+  "status_ollama_down": {
+    "message": "Ollama is not reachable"
+  },
+  "popup_setup_text": {
+    "message": "Add a model service to start translating."
+  },
+  "popup_setup_action": {
+    "message": "Set up"
+  },
+  "popup_bookmark": {
+    "message": "Bookmark this page"
+  },
+  "bookmark_saving": {
+    "message": "Saving…"
+  },
+  "bookmark_saved": {
+    "message": "Saved to bookmarks"
+  },
+  "bookmark_exists": {
+    "message": "Already bookmarked"
+  },
+  "bookmark_unsupported": {
+    "message": "This page can't be bookmarked"
+  },
+  "bookmark_failed": {
+    "message": "Could not save the bookmark"
+  },
+  "menu_translate": {
+    "message": "Translate selection"
+  },
+  "menu_bookmark": {
+    "message": "Bookmark with Translate-AI"
+  },
+  "section_service": {
+    "message": "Model service"
+  },
+  "section_service_desc": {
+    "message": "Translate-AI talks directly to the service you choose. Nothing is routed through other servers."
+  },
+  "opt_provider": {
+    "message": "Provider"
+  },
+  "provider_openai": {
+    "message": "OpenAI compatible"
+  },
+  "opt_endpoint": {
+    "message": "Base URL"
+  },
+  "opt_endpoint_help": {
+    "message": "Any OpenAI-compatible endpoint works, such as OpenAI, DashScope, DeepSeek or a local LM Studio server."
+  },
+  "opt_api_key": {
+    "message": "API key"
+  },
+  "opt_api_key_help": {
+    "message": "Stored only in this browser. It is never synced or sent anywhere except your endpoint."
+  },
+  "opt_model": {
+    "message": "Model"
+  },
+  "fetch_models": {
+    "message": "Fetch list"
+  },
+  "models_found": {
+    "message": "$1 models available"
+  },
+  "opt_ollama_help": {
+    "message": "If requests are rejected with 403, start Ollama with OLLAMA_ORIGINS=chrome-extension://*"
+  },
+  "opt_max_tokens": {
+    "message": "Max output tokens"
+  },
+  "opt_max_tokens_help": {
+    "message": "Upper limit for the length of one reply."
+  },
+  "test_connection": {
+    "message": "Test connection"
+  },
+  "test_running": {
+    "message": "Translating \"Hello, world!\"…"
+  },
+  "test_ok": {
+    "message": "Working, replied in $1 ms: $2"
+  },
+  "section_page": {
+    "message": "Page translation"
+  },
+  "section_page_desc": {
+    "message": "Translate text on any web page by selecting it or hovering over it. These settings are independent of the translator."
+  },
+  "opt_translate_to": {
+    "message": "Translate to"
+  },
+  "opt_translate_to_help": {
+    "message": "Text already in this language is skipped."
+  },
+  "opt_selection": {
+    "message": "Translate selection"
+  },
+  "opt_selection_help": {
+    "message": "Show the translation as soon as you select text."
+  },
+  "opt_hover": {
+    "message": "Translate on hover"
+  },
+  "opt_hover_help": {
+    "message": "Show the translation when the pointer rests on a block of text."
+  },
+  "opt_hover_trigger": {
+    "message": "Hover trigger"
+  },
+  "hover_trigger_auto": {
+    "message": "Automatically after a delay"
+  },
+  "hover_trigger_hold": {
+    "message": "While holding $1"
+  },
+  "opt_hover_delay": {
+    "message": "Hover delay (ms)"
+  },
+  "opt_hover_delay_help": {
+    "message": "How long the pointer must rest before translating."
+  },
+  "opt_cooldown": {
+    "message": "Cooldown (ms)"
+  },
+  "opt_cooldown_help": {
+    "message": "Minimum pause between two automatic hover translations."
+  },
+  "section_translator_desc": {
+    "message": "Default direction for the translator page. Changing it never affects page translation."
+  },
+  "opt_source_language": {
+    "message": "Source language"
+  },
+  "opt_target_language": {
+    "message": "Target language"
+  },
+  "section_appearance": {
+    "message": "Appearance"
+  },
+  "section_appearance_desc": {
+    "message": "Theme of the extension pages and look of the in-page translation card."
+  },
+  "opt_theme": {
+    "message": "Theme"
+  },
+  "theme_auto": {
+    "message": "System"
+  },
+  "theme_light": {
+    "message": "Light"
+  },
+  "theme_dark": {
+    "message": "Dark"
+  },
+  "theme_custom": {
+    "message": "Custom"
+  },
+  "opt_overlay_style": {
+    "message": "Translation card"
+  },
+  "opt_overlay_style_help": {
+    "message": "The card shown next to selected or hovered text."
+  },
+  "opt_overlay_bg": {
+    "message": "Background color"
+  },
+  "opt_overlay_text": {
+    "message": "Text color"
+  },
+  "opt_overlay_opacity": {
+    "message": "Opacity"
+  },
+  "preview_text": {
+    "message": "This is how a translation will look on the page."
+  },
+  "section_general": {
+    "message": "General"
+  },
+  "opt_ui_language": {
+    "message": "Interface language"
+  },
+  "opt_ui_language_help": {
+    "message": "Language of menus and pages in Translate-AI."
+  },
+  "ui_language_auto": {
+    "message": "Same as browser"
+  },
+  "opt_history": {
+    "message": "Save translation history"
+  },
+  "opt_history_help": {
+    "message": "History stays on this device and lets repeated text be answered instantly."
+  },
+  "section_about": {
+    "message": "About"
+  },
+  "about_privacy": {
+    "message": "Translate-AI collects no data. Text is sent only to the model service you configure. Your API key, history and bookmarks are stored locally in this browser."
+  },
+  "about_source": {
+    "message": "Source code on GitHub"
+  },
+  "reset_settings": {
+    "message": "Reset settings"
+  },
+  "reset_confirm": {
+    "message": "Reset all settings to their defaults? Your API key, history and bookmarks are kept."
+  },
+  "translator_placeholder": {
+    "message": "Type or paste text to translate"
+  },
+  "translator_output_placeholder": {
+    "message": "Translation"
+  },
+  "translator_source": {
+    "message": "Source text"
+  },
+  "translator_hint": {
+    "message": "The translator keeps its own language pair. Page translation uses the target language chosen in Settings."
+  },
+  "swap_languages": {
+    "message": "Swap languages"
+  },
+  "char_count": {
+    "message": "$1 characters"
+  },
+  "from_history": {
+    "message": "From history"
+  },
+  "history_empty_title": {
+    "message": "No translations yet"
+  },
+  "history_empty_text": {
+    "message": "Translations from web pages and the translator will appear here."
+  },
+  "history_clear_confirm": {
+    "message": "Delete all translation history?"
+  },
+  "source_selection": {
+    "message": "Selection"
+  },
+  "source_hover": {
+    "message": "Hover"
+  },
+  "bookmarks_empty_title": {
+    "message": "No bookmarks yet"
+  },
+  "bookmarks_empty_text": {
+    "message": "Right-click any page and choose \"Bookmark with Translate-AI\", or use the button in the toolbar popup. Tags are added automatically once a model service is set up."
+  },
+  "sentiment_positive": {
+    "message": "Positive"
+  },
+  "sentiment_negative": {
+    "message": "Negative"
+  },
+  "cookies_grant_title": {
+    "message": "Allow cookie access"
+  },
+  "cookies_grant_text": {
+    "message": "To list the cookies used by the current page, Translate-AI needs permission to read cookies. They are only displayed here and never leave your browser."
+  },
+  "cookies_grant_action": {
+    "message": "Grant access"
+  },
+  "cookies_unsupported_title": {
+    "message": "Nothing to inspect here"
+  },
+  "cookies_unsupported_text": {
+    "message": "Open a regular web page to see its cookies."
+  },
+  "cookies_total": {
+    "message": "Cookies"
+  },
+  "cookies_first_party": {
+    "message": "First-party"
+  },
+  "cookies_third_party": {
+    "message": "Third-party"
+  },
+  "cookies_search": {
+    "message": "Filter by name or domain"
+  },
+  "cookies_none": {
+    "message": "This page has no cookies"
+  },
+  "cookie_value": {
+    "message": "Value"
+  },
+  "cookie_domain": {
+    "message": "Domain"
+  },
+  "cookie_path": {
+    "message": "Path"
+  },
+  "cookie_expires": {
+    "message": "Expires"
+  },
+  "cookie_session": {
+    "message": "When the browser closes"
+  },
+  "cookie_unnamed": {
+    "message": "(no name)"
+  },
+  "err_not_configured": {
+    "message": "Set up a model service in Settings first."
+  },
+  "err_auth": {
+    "message": "The service rejected the API key."
+  },
+  "err_network": {
+    "message": "Could not reach the model service. Check the address and your network."
+  },
+  "err_timeout": {
+    "message": "The model service took too long to respond."
+  },
+  "err_ollama_origin": {
+    "message": "Ollama refused the request. Start it with OLLAMA_ORIGINS=chrome-extension://*"
+  },
+  "err_not_found": {
+    "message": "Model or endpoint not found. Check the base URL and model name."
+  },
+  "err_rate_limit": {
+    "message": "Too many requests. Try again in a moment."
+  },
+  "err_empty": {
+    "message": "The model returned an empty reply."
+  },
+  "err_aborted": {
+    "message": "Cancelled."
+  },
+  "err_generic": {
+    "message": "Something went wrong: $1"
+  }
+}

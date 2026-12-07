@@ -1,0 +1,437 @@
+{
+  "app_desc": {
+    "message": "Open-Source-KI-Assistent: markierten oder überfahrenen Text mit dem eigenen LLM übersetzen, Seiten sammeln, Cookies prüfen."
+  },
+  "nav_translator": {
+    "message": "Übersetzer"
+  },
+  "nav_history": {
+    "message": "Verlauf"
+  },
+  "nav_bookmarks": {
+    "message": "Lesezeichen"
+  },
+  "nav_cookies": {
+    "message": "Cookie-Inspektor"
+  },
+  "nav_settings": {
+    "message": "Einstellungen"
+  },
+  "copy": {
+    "message": "Kopieren"
+  },
+  "copied": {
+    "message": "Kopiert"
+  },
+  "copy_failed": {
+    "message": "Kopieren fehlgeschlagen"
+  },
+  "paste": {
+    "message": "Einfügen"
+  },
+  "paste_failed": {
+    "message": "Zugriff auf die Zwischenablage verweigert"
+  },
+  "clear": {
+    "message": "Leeren"
+  },
+  "clear_all": {
+    "message": "Alles löschen"
+  },
+  "close": {
+    "message": "Schließen"
+  },
+  "delete": {
+    "message": "Löschen"
+  },
+  "deleted": {
+    "message": "Gelöscht"
+  },
+  "search": {
+    "message": "Suchen"
+  },
+  "refresh": {
+    "message": "Aktualisieren"
+  },
+  "show": {
+    "message": "Anzeigen"
+  },
+  "hide": {
+    "message": "Verbergen"
+  },
+  "saved": {
+    "message": "Gespeichert"
+  },
+  "show_more": {
+    "message": "Mehr anzeigen"
+  },
+  "no_results": {
+    "message": "Keine Ergebnisse"
+  },
+  "translate": {
+    "message": "Übersetzen"
+  },
+  "stop": {
+    "message": "Stopp"
+  },
+  "translating": {
+    "message": "Wird übersetzt"
+  },
+  "open_settings": {
+    "message": "Einstellungen öffnen"
+  },
+  "filter_all": {
+    "message": "Alle"
+  },
+  "lang_auto": {
+    "message": "Sprache erkennen"
+  },
+  "lang_custom": {
+    "message": "Andere Sprache…"
+  },
+  "lang_custom_placeholder": {
+    "message": "Name der Sprache, z. B. Thailändisch"
+  },
+  "status_ready": {
+    "message": "Bereit"
+  },
+  "status_unconfigured": {
+    "message": "Modelldienst nicht eingerichtet"
+  },
+  "status_ollama_down": {
+    "message": "Ollama ist nicht erreichbar"
+  },
+  "popup_setup_text": {
+    "message": "Richte einen Modelldienst ein, um mit dem Übersetzen zu beginnen."
+  },
+  "popup_setup_action": {
+    "message": "Einrichten"
+  },
+  "popup_bookmark": {
+    "message": "Diese Seite merken"
+  },
+  "bookmark_saving": {
+    "message": "Wird gespeichert…"
+  },
+  "bookmark_saved": {
+    "message": "Als Lesezeichen gespeichert"
+  },
+  "bookmark_exists": {
+    "message": "Bereits gespeichert"
+  },
+  "bookmark_unsupported": {
+    "message": "Diese Seite kann nicht gespeichert werden"
+  },
+  "bookmark_failed": {
+    "message": "Lesezeichen konnte nicht gespeichert werden"
+  },
+  "menu_translate": {
+    "message": "Auswahl übersetzen"
+  },
+  "menu_bookmark": {
+    "message": "Mit Translate-AI merken"
+  },
+  "section_service": {
+    "message": "Modelldienst"
+  },
+  "section_service_desc": {
+    "message": "Translate-AI spricht direkt mit dem gewählten Dienst. Nichts läuft über andere Server."
+  },
+  "opt_provider": {
+    "message": "Anbieter"
+  },
+  "provider_openai": {
+    "message": "OpenAI-kompatibel"
+  },
+  "opt_endpoint": {
+    "message": "Basis-URL"
+  },
+  "opt_endpoint_help": {
+    "message": "Jeder OpenAI-kompatible Endpunkt funktioniert, etwa OpenAI, DashScope, DeepSeek oder ein lokaler LM-Studio-Server."
+  },
+  "opt_api_key": {
+    "message": "API-Schlüssel"
+  },
+  "opt_api_key_help": {
+    "message": "Wird nur in diesem Browser gespeichert. Er wird nie synchronisiert und nur an deinen Endpunkt gesendet."
+  },
+  "opt_model": {
+    "message": "Modell"
+  },
+  "fetch_models": {
+    "message": "Liste abrufen"
+  },
+  "models_found": {
+    "message": "$1 Modelle verfügbar"
+  },
+  "opt_ollama_help": {
+    "message": "Werden Anfragen mit 403 abgelehnt, starte Ollama mit OLLAMA_ORIGINS=chrome-extension://*"
+  },
+  "opt_max_tokens": {
+    "message": "Max. Ausgabe-Tokens"
+  },
+  "opt_max_tokens_help": {
+    "message": "Obergrenze für die Länge einer Antwort."
+  },
+  "test_connection": {
+    "message": "Verbindung testen"
+  },
+  "test_running": {
+    "message": "„Hello, world!“ wird übersetzt…"
+  },
+  "test_ok": {
+    "message": "Funktioniert, Antwort nach $1 ms: $2"
+  },
+  "section_page": {
+    "message": "Seitenübersetzung"
+  },
+  "section_page_desc": {
+    "message": "Übersetze Text auf jeder Webseite, indem du ihn markierst oder mit dem Mauszeiger darauf verweilst. Diese Einstellungen sind vom Übersetzer unabhängig."
+  },
+  "opt_translate_to": {
+    "message": "Übersetzen nach"
+  },
+  "opt_translate_to_help": {
+    "message": "Text, der bereits in dieser Sprache vorliegt, wird übersprungen."
+  },
+  "opt_selection": {
+    "message": "Auswahl übersetzen"
+  },
+  "opt_selection_help": {
+    "message": "Zeigt die Übersetzung an, sobald du Text markierst."
+  },
+  "opt_hover": {
+    "message": "Beim Überfahren übersetzen"
+  },
+  "opt_hover_help": {
+    "message": "Zeigt die Übersetzung an, wenn der Mauszeiger auf einem Textblock ruht."
+  },
+  "opt_hover_trigger": {
+    "message": "Auslöser beim Überfahren"
+  },
+  "hover_trigger_auto": {
+    "message": "Automatisch nach einer Verzögerung"
+  },
+  "hover_trigger_hold": {
+    "message": "Bei gedrückter $1-Taste"
+  },
+  "opt_hover_delay": {
+    "message": "Verzögerung (ms)"
+  },
+  "opt_hover_delay_help": {
+    "message": "Wie lange der Mauszeiger ruhen muss, bevor übersetzt wird."
+  },
+  "opt_cooldown": {
+    "message": "Abklingzeit (ms)"
+  },
+  "opt_cooldown_help": {
+    "message": "Mindestpause zwischen zwei automatischen Übersetzungen beim Überfahren."
+  },
+  "section_translator_desc": {
+    "message": "Standardrichtung für die Übersetzerseite. Eine Änderung wirkt sich nie auf die Seitenübersetzung aus."
+  },
+  "opt_source_language": {
+    "message": "Ausgangssprache"
+  },
+  "opt_target_language": {
+    "message": "Zielsprache"
+  },
+  "section_appearance": {
+    "message": "Darstellung"
+  },
+  "section_appearance_desc": {
+    "message": "Design der Erweiterungsseiten und Aussehen der Übersetzungskarte auf Webseiten."
+  },
+  "opt_theme": {
+    "message": "Design"
+  },
+  "theme_auto": {
+    "message": "System"
+  },
+  "theme_light": {
+    "message": "Hell"
+  },
+  "theme_dark": {
+    "message": "Dunkel"
+  },
+  "theme_custom": {
+    "message": "Benutzerdefiniert"
+  },
+  "opt_overlay_style": {
+    "message": "Übersetzungskarte"
+  },
+  "opt_overlay_style_help": {
+    "message": "Die Karte, die neben markiertem oder überfahrenem Text erscheint."
+  },
+  "opt_overlay_bg": {
+    "message": "Hintergrundfarbe"
+  },
+  "opt_overlay_text": {
+    "message": "Textfarbe"
+  },
+  "opt_overlay_opacity": {
+    "message": "Deckkraft"
+  },
+  "preview_text": {
+    "message": "So sieht eine Übersetzung auf der Seite aus."
+  },
+  "section_general": {
+    "message": "Allgemein"
+  },
+  "opt_ui_language": {
+    "message": "Sprache der Oberfläche"
+  },
+  "opt_ui_language_help": {
+    "message": "Sprache der Menüs und Seiten von Translate-AI."
+  },
+  "ui_language_auto": {
+    "message": "Wie im Browser"
+  },
+  "opt_history": {
+    "message": "Übersetzungsverlauf speichern"
+  },
+  "opt_history_help": {
+    "message": "Der Verlauf bleibt auf diesem Gerät, und bereits übersetzter Text wird sofort beantwortet."
+  },
+  "section_about": {
+    "message": "Über"
+  },
+  "about_privacy": {
+    "message": "Translate-AI sammelt keine Daten. Text wird nur an den von dir eingerichteten Modelldienst gesendet. API-Schlüssel, Verlauf und Lesezeichen werden lokal in diesem Browser gespeichert."
+  },
+  "about_source": {
+    "message": "Quellcode auf GitHub"
+  },
+  "reset_settings": {
+    "message": "Einstellungen zurücksetzen"
+  },
+  "reset_confirm": {
+    "message": "Alle Einstellungen auf die Standardwerte zurücksetzen? API-Schlüssel, Verlauf und Lesezeichen bleiben erhalten."
+  },
+  "translator_placeholder": {
+    "message": "Text zum Übersetzen eingeben oder einfügen"
+  },
+  "translator_output_placeholder": {
+    "message": "Übersetzung"
+  },
+  "translator_source": {
+    "message": "Ausgangstext"
+  },
+  "translator_hint": {
+    "message": "Der Übersetzer behält sein eigenes Sprachpaar. Die Seitenübersetzung nutzt die in den Einstellungen gewählte Zielsprache."
+  },
+  "swap_languages": {
+    "message": "Sprachen tauschen"
+  },
+  "char_count": {
+    "message": "$1 Zeichen"
+  },
+  "from_history": {
+    "message": "Aus dem Verlauf"
+  },
+  "history_empty_title": {
+    "message": "Noch keine Übersetzungen"
+  },
+  "history_empty_text": {
+    "message": "Übersetzungen von Webseiten und aus dem Übersetzer erscheinen hier."
+  },
+  "history_clear_confirm": {
+    "message": "Gesamten Übersetzungsverlauf löschen?"
+  },
+  "source_selection": {
+    "message": "Auswahl"
+  },
+  "source_hover": {
+    "message": "Überfahren"
+  },
+  "bookmarks_empty_title": {
+    "message": "Noch keine Lesezeichen"
+  },
+  "bookmarks_empty_text": {
+    "message": "Klicke mit der rechten Maustaste auf eine Seite und wähle „Mit Translate-AI merken“ oder nutze die Schaltfläche im Popup der Symbolleiste. Schlagwörter werden automatisch ergänzt, sobald ein Modelldienst eingerichtet ist."
+  },
+  "sentiment_positive": {
+    "message": "Positiv"
+  },
+  "sentiment_negative": {
+    "message": "Negativ"
+  },
+  "cookies_grant_title": {
+    "message": "Cookie-Zugriff erlauben"
+  },
+  "cookies_grant_text": {
+    "message": "Um die Cookies der aktuellen Seite aufzulisten, benötigt Translate-AI die Berechtigung, Cookies zu lesen. Sie werden nur hier angezeigt und verlassen deinen Browser nie."
+  },
+  "cookies_grant_action": {
+    "message": "Zugriff erlauben"
+  },
+  "cookies_unsupported_title": {
+    "message": "Hier gibt es nichts zu prüfen"
+  },
+  "cookies_unsupported_text": {
+    "message": "Öffne eine normale Webseite, um ihre Cookies zu sehen."
+  },
+  "cookies_total": {
+    "message": "Cookies"
+  },
+  "cookies_first_party": {
+    "message": "Erstanbieter"
+  },
+  "cookies_third_party": {
+    "message": "Drittanbieter"
+  },
+  "cookies_search": {
+    "message": "Nach Name oder Domain filtern"
+  },
+  "cookies_none": {
+    "message": "Diese Seite hat keine Cookies"
+  },
+  "cookie_value": {
+    "message": "Wert"
+  },
+  "cookie_domain": {
+    "message": "Domain"
+  },
+  "cookie_path": {
+    "message": "Pfad"
+  },
+  "cookie_expires": {
+    "message": "Läuft ab"
+  },
+  "cookie_session": {
+    "message": "Beim Schließen des Browsers"
+  },
+  "cookie_unnamed": {
+    "message": "(ohne Namen)"
+  },
+  "err_not_configured": {
+    "message": "Richte zuerst in den Einstellungen einen Modelldienst ein."
+  },
+  "err_auth": {
+    "message": "Der Dienst hat den API-Schlüssel abgelehnt."
+  },
+  "err_network": {
+    "message": "Der Modelldienst ist nicht erreichbar. Prüfe die Adresse und dein Netzwerk."
+  },
+  "err_timeout": {
+    "message": "Der Modelldienst hat zu lange für die Antwort gebraucht."
+  },
+  "err_ollama_origin": {
+    "message": "Ollama hat die Anfrage abgelehnt. Starte es mit OLLAMA_ORIGINS=chrome-extension://*"
+  },
+  "err_not_found": {
+    "message": "Modell oder Endpunkt nicht gefunden. Prüfe die Basis-URL und den Modellnamen."
+  },
+  "err_rate_limit": {
+    "message": "Zu viele Anfragen. Versuche es gleich noch einmal."
+  },
+  "err_empty": {
+    "message": "Das Modell hat eine leere Antwort geliefert."
+  },
+  "err_aborted": {
+    "message": "Abgebrochen."
+  },
+  "err_generic": {
+    "message": "Etwas ist schiefgelaufen: $1"
+  }
+}

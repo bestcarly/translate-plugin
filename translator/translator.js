@@ -1,308 +1,164 @@
-// 获取DOM元素
-const sourceText = document.getElementById('sourceText');
-const targetText = document.getElementById('targetText');
-const translateBtn = document.getElementById('translateBtn');
-const clearSourceBtn = document.getElementById('clearSource');
-const pasteSourceBtn = document.getElementById('pasteSource');
-const copyTargetBtn = document.getElementById('copyTarget');
-const clearTargetBtn = document.getElementById('clearTarget');
-const statusMessage = document.getElementById('statusMessage');
-const translationInfo = document.getElementById('translationInfo');
-const targetLanguageSelect = document.getElementById('targetLanguage');
-const customLanguageGroup = document.getElementById('customLanguageGroup');
-const customLanguageInput = document.getElementById('customLanguage');
+import { boot } from '../shared/boot.js';
+import { getSettings, setSettings, llmConfig, isConfigured, defaultTargetLanguage } from '../shared/settings.js';
+import { t, uiLocale } from '../shared/i18n.js';
+import { translate, LLMError } from '../shared/llm.js';
+import { describeError } from '../shared/errors.js';
+import { detectLanguage, promptName } from '../shared/languages.js';
+import { addHistory, findCached } from '../shared/history.js';
+import { $, bindLanguagePicker, copyText, toast } from '../shared/dom.js';
 
-// 语言名称映射
-const languageNames = {
-    'zh-CN': '简体中文',
-    'zh-TW': '繁体中文',
-    'en': '英语',
-    'ja': '日语',
-    'ko': '韩语',
-    'fr': '法语',
-    'de': '德语',
-    'es': '西班牙语',
-    'ru': '俄语'
-};
+const settings = await boot({ page: 'translator', titleKey: 'nav_translator' });
+const isMac = /mac/i.test(navigator.userAgentData?.platform || navigator.platform);
 
-// 显示状态消息
-function showStatus(message, type = '') {
-    statusMessage.textContent = message;
-    statusMessage.className = type;
-    
-    // 3秒后清除消息
-    setTimeout(() => {
-        statusMessage.textContent = '';
-        statusMessage.className = '';
-    }, 3000);
-}
+const source = $('#source');
+const output = $('#output');
+const info = $('#info');
+const runLabel = $('#runLabel');
+let controller = null;
 
-// 保存语言设置
-function saveLanguageSettings() {
-    const settings = {
-        targetLanguage: targetLanguageSelect.value,
-        customLanguage: targetLanguageSelect.value === 'custom' ? customLanguageInput.value : null
-    };
-    
-    chrome.storage.sync.set(settings, () => {
-        showStatus('语言设置已保存', 'success');
-    });
-}
-
-// 加载语言设置
-function loadLanguageSettings() {
-    chrome.storage.sync.get(['targetLanguage', 'customLanguage'], (settings) => {
-        if (settings.targetLanguage) {
-            targetLanguageSelect.value = settings.targetLanguage;
-            if (settings.targetLanguage === 'custom' && settings.customLanguage) {
-                customLanguageInput.value = settings.customLanguage;
-                customLanguageGroup.style.display = 'block';
-            }
-        }
-        
-        // 更新翻译信息显示
-        const targetLang = settings.targetLanguage === 'custom' ? 
-            settings.customLanguage : 
-            languageNames[settings.targetLanguage] || '中文';
-            
-        translationInfo.textContent = `目标语言: ${targetLang}`;
-    });
-}
-
-// 添加语言选择变化监听
-targetLanguageSelect.addEventListener('change', (e) => {
-    customLanguageGroup.style.display = e.target.value === 'custom' ? 'block' : 'none';
-    saveLanguageSettings();
+const fromPicker = bindLanguagePicker($('#from'), $('#fromCustom'), {
+    value: settings.translatorSourceLanguage,
+    allowAuto: true,
+    onChange: (value) => setSettings({ translatorSourceLanguage: value })
+});
+const toPicker = bindLanguagePicker($('#to'), $('#toCustom'), {
+    value: settings.translatorTargetLanguage,
+    onChange: (value) => setSettings({ translatorTargetLanguage: value })
 });
 
-// 添加自定义语言输入监听
-customLanguageInput.addEventListener('change', saveLanguageSettings);
-
-// 添加文本区域自动调整高度
-function autoResizeTextarea(textarea) {
-    textarea.style.height = 'auto';
-    textarea.style.height = (textarea.scrollHeight) + 'px';
+function setBusy(busy) {
+    runLabel.textContent = t(busy ? 'stop' : 'translate');
+    $('#shortcut').hidden = busy;
+    output.classList.toggle('busy', busy);
 }
 
-// 同步两个文本框的高度
-function syncTextareaHeights() {
-    const sourceHeight = sourceText.scrollHeight;
-    const targetHeight = targetText.scrollHeight;
-    const maxHeight = Math.max(sourceHeight, targetHeight);
-    
-    sourceText.style.height = `${maxHeight}px`;
-    targetText.style.height = `${maxHeight}px`;
+function updateCount() {
+    $('#count').textContent = source.value.length ? t('char_count', source.value.length) : '';
 }
 
-// 添加文本区域焦点效果
-sourceText.addEventListener('focus', () => {
-    sourceText.parentElement.style.boxShadow = '0 0 0 2px rgba(0, 47, 167, 0.2), 0 2px 8px rgba(0, 0, 0, 0.1)';
-});
+function showError(error) {
+    const { code, message, detail } = describeError(error);
+    if (code === 'aborted') return;
+    output.classList.add('error');
+    output.textContent = detail ? `${message}\n${detail}` : message;
+    $('#openSettings').hidden = false;
+}
 
-sourceText.addEventListener('blur', () => {
-    sourceText.parentElement.style.boxShadow = '';
-});
-
-// 添加输入时自动调整高度
-sourceText.addEventListener('input', () => {
-    autoResizeTextarea(sourceText);
-    syncTextareaHeights();
-});
-
-// 监听窗口大小变化
-window.addEventListener('resize', () => {
-    syncTextareaHeights();
-});
-
-// 翻译函数
-async function translateText() {
-    const text = sourceText.value.trim();
-    
-    if (!text) {
-        showStatus('请输入需要翻译的文本', 'error');
-        sourceText.focus();
+async function run() {
+    if (controller) {
+        controller.abort();
         return;
     }
-    
-    // 保存按钮原始内容和样式
-    const originalText = translateBtn.textContent;
-    const originalWidth = translateBtn.offsetWidth;
-    
-    // 显示加载状态
-    translateBtn.disabled = true;
-    translateBtn.style.width = `${originalWidth}px`;
-    translateBtn.style.minWidth = `${originalWidth}px`;
-    translateBtn.textContent = '翻译中...';
-    translationInfo.textContent = '正在翻译...';
-    
+    const text = source.value.trim();
+    const from = fromPicker.get() || 'auto';
+    const to = toPicker.get();
+    if (!text || !to) {
+        (text ? $('#toCustom') : source).focus();
+        return;
+    }
+
+    controller = new AbortController();
+    setBusy(true);
+    output.classList.remove('error');
+    output.textContent = '';
+    info.textContent = '';
+    $('#openSettings').hidden = true;
+
     try {
-        // 获取当前目标语言
-        const targetLang = targetLanguageSelect.value === 'custom' ? 
-            customLanguageInput.value : 
-            languageNames[targetLanguageSelect.value];
-
-        // 先查找历史记录，同时检查目标语言
-        const historyResult = await chrome.runtime.sendMessage({
-            type: 'checkHistory',
-            text: text,
-            targetLanguage: targetLang  // 添加目标语言参数
-        });
-
-        if (historyResult && historyResult.translation) {
-            targetText.value = historyResult.translation;
-            translationInfo.textContent = '(来自历史记录)';
-            showStatus('翻译完成', 'success');
-            // 自动调整目标文本框高度并同步
-            autoResizeTextarea(targetText);
-            syncTextareaHeights();
-        } else {
-            // 调用翻译API
-            const response = await chrome.runtime.sendMessage({
-                type: 'translate',
-                text: text,
-                targetLanguage: targetLang  // 添加目标语言参数
-            });
-            
-            if (response.error) {
-                throw new Error(response.error);
-            }
-            
-            targetText.value = response.translation;
-            translationInfo.textContent = '';
-            showStatus('翻译完成', 'success');
-            // 自动调整目标文本框高度并同步
-            autoResizeTextarea(targetText);
-            syncTextareaHeights();
+        const cached = await findCached(text, to, from);
+        if (cached) {
+            output.textContent = cached.translation;
+            info.textContent = t('from_history');
+            return;
+        }
+        const current = await getSettings();
+        if (!isConfigured(current)) throw new LLMError('not_configured');
+        const translation = await translate(
+            llmConfig(current),
+            { text, to: promptName(to), from: from === 'auto' ? null : promptName(from) },
+            { signal: controller.signal, onText: (partial) => { output.textContent = partial; } }
+        );
+        output.textContent = translation;
+        if (current.historyEnabled) {
+            const detected = from === 'auto' ? await detectLanguage(text) : from;
+            await addHistory({ original: text, translation, from: detected || 'auto', to, source: 'translator' });
         }
     } catch (error) {
-        showStatus(`翻译失败: ${error.message}`, 'error');
-        translationInfo.textContent = '翻译出错';
+        showError(error);
     } finally {
-        translateBtn.disabled = false;
-        translateBtn.textContent = originalText;
-        translateBtn.style.width = '';
-        translateBtn.style.minWidth = '';
+        controller = null;
+        setBusy(false);
     }
 }
 
-// 事件监听
-translateBtn.addEventListener('click', translateText);
+async function swap() {
+    const from = fromPicker.get();
+    const to = toPicker.get();
+    let next = from === 'auto' ? await detectLanguage(source.value) : from;
+    if (next === 'zh') next = to === 'zh-CN' ? 'zh-TW' : 'zh-CN';
+    if (!next || next === to) next = to === 'en' ? defaultTargetLanguage(uiLocale()) : 'en';
+    if (next === to) next = to === 'en' ? 'zh-CN' : 'en';
 
-clearSourceBtn.addEventListener('click', () => {
-    sourceText.value = '';
-    sourceText.focus();
+    fromPicker.set(to);
+    toPicker.set(next);
+    setSettings({ translatorSourceLanguage: to, translatorTargetLanguage: next });
+
+    if (output.textContent && !output.classList.contains('error')) {
+        source.value = output.textContent;
+        output.textContent = '';
+        info.textContent = '';
+        updateCount();
+    }
+}
+
+output.dataset.placeholder = t('translator_output_placeholder');
+$('#shortcut').textContent = isMac ? '\u2318\u21b5' : 'Ctrl \u21b5';
+setBusy(false);
+updateCount();
+
+$('#run').addEventListener('click', run);
+$('#swap').addEventListener('click', swap);
+source.addEventListener('input', updateCount);
+source.addEventListener('keydown', (event) => {
+    if ((event.ctrlKey || event.metaKey) && event.key === 'Enter') {
+        event.preventDefault();
+        if (!controller) run();
+    }
 });
 
-pasteSourceBtn.addEventListener('click', async () => {
+$('#clear').addEventListener('click', () => {
+    controller?.abort();
+    source.value = '';
+    output.textContent = '';
+    output.classList.remove('error');
+    info.textContent = '';
+    $('#openSettings').hidden = true;
+    updateCount();
+    source.focus();
+});
+
+$('#paste').addEventListener('click', async () => {
     try {
-        const text = await navigator.clipboard.readText();
-        sourceText.value = text;
-        showStatus('已粘贴', 'success');
-    } catch (error) {
-        showStatus('无法访问剪贴板', 'error');
+        source.value = await navigator.clipboard.readText();
+        updateCount();
+        source.focus();
+    } catch {
+        toast(t('paste_failed'), 'error');
     }
 });
 
-copyTargetBtn.addEventListener('click', async () => {
-    if (!targetText.value) {
-        showStatus('没有可复制的内容', 'error');
-        return;
-    }
-    
-    try {
-        await navigator.clipboard.writeText(targetText.value);
-        
-        // 添加复制成功动画
-        const originalText = copyTargetBtn.textContent;
-        copyTargetBtn.textContent = '✓';
-        copyTargetBtn.style.backgroundColor = '#4CAF50';
-        
-        setTimeout(() => {
-            copyTargetBtn.textContent = originalText;
-            copyTargetBtn.style.backgroundColor = '';
-        }, 1500);
-        
-        showStatus('已复制到剪贴板', 'success');
-    } catch (error) {
-        showStatus('复制失败', 'error');
-    }
+$('#copy').addEventListener('click', () => {
+    if (output.textContent && !output.classList.contains('error')) copyText(output.textContent);
 });
 
-clearTargetBtn.addEventListener('click', () => {
-    targetText.value = '';
-    translationInfo.textContent = '';
-});
+$('#openSettings').addEventListener('click', () => chrome.runtime.openOptionsPage());
 
-// 支持快捷键
-sourceText.addEventListener('keydown', (e) => {
-    // Ctrl+Enter 触发翻译
-    if (e.ctrlKey && e.key === 'Enter') {
-        translateText();
-    }
-});
-
-// 初始化
-document.addEventListener('DOMContentLoaded', () => {
-    // 加载语言设置
-    loadLanguageSettings();
-    
-    // 设置初始高度
-    autoResizeTextarea(sourceText);
-    autoResizeTextarea(targetText);
-    syncTextareaHeights();
-    
-    // 添加页面加载动画
-    document.querySelectorAll('.translator-section').forEach((section, index) => {
-        section.style.opacity = '0';
-        section.style.transform = 'translateY(20px)';
-        
-        setTimeout(() => {
-            section.style.opacity = '1';
-            section.style.transform = 'translateY(0)';
-        }, 100 * (index + 1));
-    });
-    
-    // 翻译按钮动画
-    translateBtn.style.opacity = '0';
-    translateBtn.style.transform = 'scale(0.9)';
-    
-    setTimeout(() => {
-        translateBtn.style.opacity = '1';
-        translateBtn.style.transform = 'scale(1)';
-    }, 300);
-    
-    sourceText.focus();
-    
-    // 获取当前设置
-    chrome.storage.sync.get(['targetLanguage', 'customLanguage'], (settings) => {
-        const targetLang = settings.targetLanguage === 'custom' ? 
-            settings.customLanguage : 
-            {
-                'zh-CN': '简体中文',
-                'zh-TW': '繁体中文',
-                'en': '英语',
-                'ja': '日语',
-                'ko': '韩语',
-                'fr': '法语',
-                'de': '德语',
-                'es': '西班牙语',
-                'ru': '俄语'
-            }[settings.targetLanguage] || '中文';
-            
-        translationInfo.textContent = `目标语言: ${targetLang}`;
-    });
-});
-
-// 添加窗口大小变化监听
-window.addEventListener('resize', () => {
-    // 防止在窗口大小变化时出现布局抖动
-    if (document.body.clientWidth < 768) {
-        document.querySelectorAll('.translator-section').forEach(section => {
-            section.style.width = '100%';
-        });
-    } else {
-        document.querySelectorAll('.translator-section').forEach(section => {
-            section.style.width = 'calc(50% - 60px)';
-        });
-    }
-}); 
+const { pendingText } = await chrome.storage.session.get('pendingText');
+if (pendingText) {
+    await chrome.storage.session.remove('pendingText');
+    source.value = pendingText;
+    updateCount();
+    run();
+} else {
+    source.focus();
+}

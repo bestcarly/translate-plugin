@@ -1,69 +1,97 @@
-// 获取所有按钮元素
-const translatorBtn = document.getElementById('translatorBtn');
-const bookmarksBtn = document.getElementById('bookmarksBtn');
-const settingsBtn = document.getElementById('settingsBtn');
-const historyBtn = document.getElementById('historyBtn');
+import { boot } from '../shared/boot.js';
+import { setSettings, llmConfig, isConfigured } from '../shared/settings.js';
+import { normalizeEndpoint } from '../shared/llm.js';
+import { t, uiLocale } from '../shared/i18n.js';
+import { LANGUAGES, isPreset, languageLabel } from '../shared/languages.js';
+import { $ } from '../shared/dom.js';
 
-// 打开翻译器页面
-translatorBtn.addEventListener('click', () => {
-    chrome.tabs.create({
-        url: chrome.runtime.getURL('translator/translator.html')
-    });
+const CUSTOM = '__custom__';
+const settings = await boot({ topbar: false });
+
+const open = (path) => {
+    chrome.tabs.create({ url: chrome.runtime.getURL(path) });
+    window.close();
+};
+
+let windowId;
+let activeTabId = '';
+chrome.windows.getCurrent().then((win) => {
+    windowId = win.id;
+});
+chrome.tabs.query({ active: true, currentWindow: true }).then(([tab]) => {
+    activeTabId = tab?.id ?? '';
 });
 
-// 打开收藏夹页面
-bookmarksBtn.addEventListener('click', () => {
-    chrome.tabs.create({
-        url: chrome.runtime.getURL('bookmarks/bookmarks.html')
+async function renderStatus() {
+    const status = $('#status');
+    const config = llmConfig(settings);
+    const configured = isConfigured(settings);
+    $('#setup').hidden = configured;
+    if (!configured) {
+        status.dataset.state = 'warn';
+        status.textContent = t('status_unconfigured');
+        return;
+    }
+    status.dataset.state = 'ready';
+    status.textContent = `${config.model} · ${t('status_ready')}`;
+    if (config.provider !== 'ollama') return;
+    try {
+        const response = await fetch(`${normalizeEndpoint(config.endpoint, 'ollama')}/api/tags`, {
+            signal: AbortSignal.timeout(1500)
+        });
+        if (!response.ok) throw new Error(String(response.status));
+    } catch {
+        status.dataset.state = 'error';
+        status.textContent = t('status_ollama_down');
+    }
+}
+
+function renderTarget() {
+    const select = $('#pageTarget');
+    const current = settings.pageTargetLanguage;
+    for (const code of LANGUAGES) select.append(new Option(languageLabel(code, uiLocale()), code));
+    if (!isPreset(current)) select.append(new Option(current, current));
+    select.append(new Option(t('lang_custom'), CUSTOM));
+    select.value = current;
+    select.addEventListener('change', () => {
+        if (select.value === CUSTOM) open('options/options.html#page');
+        else setSettings({ pageTargetLanguage: select.value });
     });
+}
+
+for (const key of ['selectionEnabled', 'hoverEnabled']) {
+    const input = $(`#${key}`);
+    input.checked = settings[key];
+    input.addEventListener('change', () => setSettings({ [key]: input.checked }));
+}
+
+for (const button of document.querySelectorAll('[data-open]')) {
+    button.addEventListener('click', () => open(button.dataset.open));
+}
+
+$('#cookiesBtn').addEventListener('click', async () => {
+    try {
+        await chrome.sidePanel.open({ windowId });
+        window.close();
+    } catch {
+        open(`cookies/cookies.html?tabId=${activeTabId}`);
+    }
 });
 
-// 打开设置页面
-settingsBtn.addEventListener('click', () => {
-    chrome.tabs.create({
-        url: chrome.runtime.getURL('options/options.html')
-    });
+$('#setupBtn').addEventListener('click', () => open('options/options.html#service'));
+$('#settingsBtn').addEventListener('click', () => open('options/options.html'));
+
+$('#bookmarkBtn').addEventListener('click', async () => {
+    const button = $('#bookmarkBtn');
+    button.disabled = true;
+    button.textContent = t('bookmark_saving');
+    const result = await chrome.runtime.sendMessage({ type: 'bookmark:add' }).catch(() => null);
+    button.textContent = t(`bookmark_${result?.status || 'failed'}`);
+    setTimeout(() => {
+        button.textContent = t('popup_bookmark');
+        button.disabled = false;
+    }, 1800);
 });
 
-// 打开历史记录页面
-historyBtn.addEventListener('click', () => {
-    chrome.tabs.create({
-        url: chrome.runtime.getURL('history/history.html')
-    });
-});
-
-// 检查插件状态
-document.addEventListener('DOMContentLoaded', () => {
-    const statusIndicator = document.getElementById('statusIndicator');
-    const statusText = document.getElementById('statusText');
-
-    // 检查服务状态
-    chrome.storage.sync.get(['serviceType', 'apiKey', 'ollamaEndpoint'], (settings) => {
-        if (settings.serviceType === 'ollama') {
-            // 检查 Ollama 服务
-            fetch(settings.ollamaEndpoint + '/api/tags')
-                .then(response => {
-                    if (response.ok) {
-                        statusIndicator.style.backgroundColor = '#4CAF50';
-                        statusText.textContent = '运行中';
-                    } else {
-                        statusIndicator.style.backgroundColor = '#f44336';
-                        statusText.textContent = '服务未启动';
-                    }
-                })
-                .catch(() => {
-                    statusIndicator.style.backgroundColor = '#f44336';
-                    statusText.textContent = '连接失败';
-                });
-        } else {
-            // 检查 API Key
-            if (settings.apiKey) {
-                statusIndicator.style.backgroundColor = '#4CAF50';
-                statusText.textContent = '就绪';
-            } else {
-                statusIndicator.style.backgroundColor = '#ff9800';
-                statusText.textContent = '未配置';
-            }
-        }
-    });
-}); 
+renderTarget();
+renderStatus();

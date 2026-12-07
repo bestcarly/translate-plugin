@@ -1,0 +1,437 @@
+{
+  "app_desc": {
+    "message": "开源的 AI 浏览器助手：用你自己的大模型划词、悬停翻译，收藏网页并检查 Cookie。"
+  },
+  "nav_translator": {
+    "message": "翻译器"
+  },
+  "nav_history": {
+    "message": "翻译历史"
+  },
+  "nav_bookmarks": {
+    "message": "收藏夹"
+  },
+  "nav_cookies": {
+    "message": "Cookie 检查"
+  },
+  "nav_settings": {
+    "message": "设置"
+  },
+  "copy": {
+    "message": "复制"
+  },
+  "copied": {
+    "message": "已复制"
+  },
+  "copy_failed": {
+    "message": "复制失败"
+  },
+  "paste": {
+    "message": "粘贴"
+  },
+  "paste_failed": {
+    "message": "无法读取剪贴板"
+  },
+  "clear": {
+    "message": "清空"
+  },
+  "clear_all": {
+    "message": "清空全部"
+  },
+  "close": {
+    "message": "关闭"
+  },
+  "delete": {
+    "message": "删除"
+  },
+  "deleted": {
+    "message": "已删除"
+  },
+  "search": {
+    "message": "搜索"
+  },
+  "refresh": {
+    "message": "刷新"
+  },
+  "show": {
+    "message": "显示"
+  },
+  "hide": {
+    "message": "隐藏"
+  },
+  "saved": {
+    "message": "已保存"
+  },
+  "show_more": {
+    "message": "显示更多"
+  },
+  "no_results": {
+    "message": "没有匹配的结果"
+  },
+  "translate": {
+    "message": "翻译"
+  },
+  "stop": {
+    "message": "停止"
+  },
+  "translating": {
+    "message": "正在翻译"
+  },
+  "open_settings": {
+    "message": "打开设置"
+  },
+  "filter_all": {
+    "message": "全部"
+  },
+  "lang_auto": {
+    "message": "自动检测"
+  },
+  "lang_custom": {
+    "message": "其他语言…"
+  },
+  "lang_custom_placeholder": {
+    "message": "输入语言名称，例如：泰语"
+  },
+  "status_ready": {
+    "message": "就绪"
+  },
+  "status_unconfigured": {
+    "message": "尚未配置模型服务"
+  },
+  "status_ollama_down": {
+    "message": "无法连接 Ollama"
+  },
+  "popup_setup_text": {
+    "message": "配置模型服务后即可开始翻译。"
+  },
+  "popup_setup_action": {
+    "message": "去配置"
+  },
+  "popup_bookmark": {
+    "message": "收藏当前页"
+  },
+  "bookmark_saving": {
+    "message": "正在保存…"
+  },
+  "bookmark_saved": {
+    "message": "已加入收藏夹"
+  },
+  "bookmark_exists": {
+    "message": "此页面已收藏"
+  },
+  "bookmark_unsupported": {
+    "message": "此页面无法收藏"
+  },
+  "bookmark_failed": {
+    "message": "收藏失败"
+  },
+  "menu_translate": {
+    "message": "翻译所选文本"
+  },
+  "menu_bookmark": {
+    "message": "收藏到 Translate-AI"
+  },
+  "section_service": {
+    "message": "模型服务"
+  },
+  "section_service_desc": {
+    "message": "Translate-AI 直接连接你选择的服务，不经过任何第三方服务器。"
+  },
+  "opt_provider": {
+    "message": "服务类型"
+  },
+  "provider_openai": {
+    "message": "OpenAI 兼容"
+  },
+  "opt_endpoint": {
+    "message": "服务地址"
+  },
+  "opt_endpoint_help": {
+    "message": "支持任何 OpenAI 兼容接口，例如 OpenAI、DashScope（通义千问）、DeepSeek 或本地 LM Studio。"
+  },
+  "opt_api_key": {
+    "message": "API Key"
+  },
+  "opt_api_key_help": {
+    "message": "仅保存在当前浏览器，不会同步，也不会发送到你配置的服务之外的任何地方。"
+  },
+  "opt_model": {
+    "message": "模型"
+  },
+  "fetch_models": {
+    "message": "获取列表"
+  },
+  "models_found": {
+    "message": "找到 $1 个可用模型"
+  },
+  "opt_ollama_help": {
+    "message": "如果请求被 403 拒绝，请使用 OLLAMA_ORIGINS=chrome-extension://* 启动 Ollama。"
+  },
+  "opt_max_tokens": {
+    "message": "最大输出 Token"
+  },
+  "opt_max_tokens_help": {
+    "message": "单次回复的长度上限。"
+  },
+  "test_connection": {
+    "message": "测试连接"
+  },
+  "test_running": {
+    "message": "正在翻译“Hello, world!”…"
+  },
+  "test_ok": {
+    "message": "连接正常，用时 $1 毫秒：$2"
+  },
+  "section_page": {
+    "message": "网页翻译"
+  },
+  "section_page_desc": {
+    "message": "在任意网页上划词或悬停即可翻译。这里的设置与翻译器互相独立。"
+  },
+  "opt_translate_to": {
+    "message": "翻译为"
+  },
+  "opt_translate_to_help": {
+    "message": "已经是该语言的文本会自动跳过。"
+  },
+  "opt_selection": {
+    "message": "划词翻译"
+  },
+  "opt_selection_help": {
+    "message": "选中文本后立即显示译文。"
+  },
+  "opt_hover": {
+    "message": "悬停翻译"
+  },
+  "opt_hover_help": {
+    "message": "鼠标停留在一段文字上时显示译文。"
+  },
+  "opt_hover_trigger": {
+    "message": "悬停触发方式"
+  },
+  "hover_trigger_auto": {
+    "message": "停留后自动翻译"
+  },
+  "hover_trigger_hold": {
+    "message": "按住 $1 时翻译"
+  },
+  "opt_hover_delay": {
+    "message": "悬停延迟（毫秒）"
+  },
+  "opt_hover_delay_help": {
+    "message": "鼠标停留多久后开始翻译。"
+  },
+  "opt_cooldown": {
+    "message": "冷却时间（毫秒）"
+  },
+  "opt_cooldown_help": {
+    "message": "两次自动悬停翻译之间的最短间隔。"
+  },
+  "section_translator_desc": {
+    "message": "翻译器页面的默认翻译方向。修改它不会影响网页翻译。"
+  },
+  "opt_source_language": {
+    "message": "源语言"
+  },
+  "opt_target_language": {
+    "message": "目标语言"
+  },
+  "section_appearance": {
+    "message": "外观"
+  },
+  "section_appearance_desc": {
+    "message": "扩展页面的主题，以及网页内翻译卡片的样式。"
+  },
+  "opt_theme": {
+    "message": "主题"
+  },
+  "theme_auto": {
+    "message": "跟随系统"
+  },
+  "theme_light": {
+    "message": "浅色"
+  },
+  "theme_dark": {
+    "message": "深色"
+  },
+  "theme_custom": {
+    "message": "自定义"
+  },
+  "opt_overlay_style": {
+    "message": "翻译卡片"
+  },
+  "opt_overlay_style_help": {
+    "message": "显示在所选或悬停文本旁边的卡片。"
+  },
+  "opt_overlay_bg": {
+    "message": "背景颜色"
+  },
+  "opt_overlay_text": {
+    "message": "文字颜色"
+  },
+  "opt_overlay_opacity": {
+    "message": "不透明度"
+  },
+  "preview_text": {
+    "message": "译文在网页上会以这样的样式显示。"
+  },
+  "section_general": {
+    "message": "通用"
+  },
+  "opt_ui_language": {
+    "message": "界面语言"
+  },
+  "opt_ui_language_help": {
+    "message": "Translate-AI 菜单和页面使用的语言。"
+  },
+  "ui_language_auto": {
+    "message": "跟随浏览器"
+  },
+  "opt_history": {
+    "message": "保存翻译历史"
+  },
+  "opt_history_help": {
+    "message": "历史仅保存在本机，重复的文本可以直接返回结果。"
+  },
+  "section_about": {
+    "message": "关于"
+  },
+  "about_privacy": {
+    "message": "Translate-AI 不收集任何数据。待翻译的文本只会发送到你配置的模型服务，API Key、翻译历史和收藏都保存在当前浏览器本地。"
+  },
+  "about_source": {
+    "message": "在 GitHub 查看源码"
+  },
+  "reset_settings": {
+    "message": "恢复默认设置"
+  },
+  "reset_confirm": {
+    "message": "要将所有设置恢复为默认值吗？API Key、翻译历史和收藏会保留。"
+  },
+  "translator_placeholder": {
+    "message": "输入或粘贴要翻译的文本"
+  },
+  "translator_output_placeholder": {
+    "message": "译文"
+  },
+  "translator_source": {
+    "message": "原文"
+  },
+  "translator_hint": {
+    "message": "翻译器使用独立的语言方向，网页翻译的目标语言在设置中单独指定。"
+  },
+  "swap_languages": {
+    "message": "交换语言"
+  },
+  "char_count": {
+    "message": "$1 个字符"
+  },
+  "from_history": {
+    "message": "来自历史记录"
+  },
+  "history_empty_title": {
+    "message": "还没有翻译记录"
+  },
+  "history_empty_text": {
+    "message": "在网页或翻译器中完成的翻译会显示在这里。"
+  },
+  "history_clear_confirm": {
+    "message": "确定要删除全部翻译历史吗？"
+  },
+  "source_selection": {
+    "message": "划词"
+  },
+  "source_hover": {
+    "message": "悬停"
+  },
+  "bookmarks_empty_title": {
+    "message": "还没有收藏"
+  },
+  "bookmarks_empty_text": {
+    "message": "在任意网页上点击右键并选择“收藏到 Translate-AI”，或使用工具栏弹窗中的按钮。配置模型服务后会自动生成标签。"
+  },
+  "sentiment_positive": {
+    "message": "正面"
+  },
+  "sentiment_negative": {
+    "message": "负面"
+  },
+  "cookies_grant_title": {
+    "message": "允许读取 Cookie"
+  },
+  "cookies_grant_text": {
+    "message": "要列出当前页面使用的 Cookie，Translate-AI 需要读取 Cookie 的权限。内容仅在此处显示，不会离开你的浏览器。"
+  },
+  "cookies_grant_action": {
+    "message": "授予权限"
+  },
+  "cookies_unsupported_title": {
+    "message": "这里没有可检查的内容"
+  },
+  "cookies_unsupported_text": {
+    "message": "打开一个普通网页即可查看它的 Cookie。"
+  },
+  "cookies_total": {
+    "message": "Cookie 总数"
+  },
+  "cookies_first_party": {
+    "message": "第一方"
+  },
+  "cookies_third_party": {
+    "message": "第三方"
+  },
+  "cookies_search": {
+    "message": "按名称或域名筛选"
+  },
+  "cookies_none": {
+    "message": "此页面没有 Cookie"
+  },
+  "cookie_value": {
+    "message": "值"
+  },
+  "cookie_domain": {
+    "message": "域名"
+  },
+  "cookie_path": {
+    "message": "路径"
+  },
+  "cookie_expires": {
+    "message": "过期时间"
+  },
+  "cookie_session": {
+    "message": "浏览器关闭时"
+  },
+  "cookie_unnamed": {
+    "message": "（未命名）"
+  },
+  "err_not_configured": {
+    "message": "请先在设置中配置模型服务。"
+  },
+  "err_auth": {
+    "message": "服务拒绝了这个 API Key。"
+  },
+  "err_network": {
+    "message": "无法连接模型服务，请检查服务地址和网络。"
+  },
+  "err_timeout": {
+    "message": "模型服务响应超时。"
+  },
+  "err_ollama_origin": {
+    "message": "Ollama 拒绝了请求，请使用 OLLAMA_ORIGINS=chrome-extension://* 启动。"
+  },
+  "err_not_found": {
+    "message": "找不到模型或接口，请检查服务地址和模型名称。"
+  },
+  "err_rate_limit": {
+    "message": "请求过于频繁，请稍后再试。"
+  },
+  "err_empty": {
+    "message": "模型返回了空内容。"
+  },
+  "err_aborted": {
+    "message": "已取消。"
+  },
+  "err_generic": {
+    "message": "出错了：$1"
+  }
+}

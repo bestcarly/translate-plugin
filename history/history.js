@@ -1,65 +1,83 @@
-// 加载历史记录
-function loadHistory() {
-    chrome.storage.local.get('translationHistory', (result) => {
-        const history = result.translationHistory || [];
-        const historyList = document.getElementById('historyList');
-        
-        if (history.length === 0) {
-            historyList.innerHTML = '<div class="empty-message">暂无翻译历史</div>';
-            return;
-        }
-        
-        historyList.innerHTML = history.map(item => `
-            <div class="history-item">
-                <div class="original">${escapeHtml(item.original)}</div>
-                <div class="translation-info">
-                    <span class="translation-direction">
-                        ${escapeHtml(item.fromLang || '检测语言')} ➔ ${escapeHtml(item.toLang || '目标语言')}
-                    </span>
-                </div>
-                <div class="translation">${escapeHtml(item.translation)}</div>
-                ${item.url ? `
-                    <div class="url">
-                        <a href="${escapeHtml(item.url)}" target="_blank" title="${escapeHtml(item.url)}">
-                            ${escapeHtml(shortenUrl(item.url))}
-                        </a>
-                    </div>
-                ` : ''}
-                <div class="timestamp">${new Date(item.timestamp).toLocaleString()}</div>
-            </div>
-        `).join('');
-    });
+import { boot } from '../shared/boot.js';
+import { t } from '../shared/i18n.js';
+import { listHistory, removeHistory, clearHistory, onHistoryChanged } from '../shared/history.js';
+import { $, h, copyText, displayLanguage, formatDay, formatTime, hostOf } from '../shared/dom.js';
+
+const PAGE_SIZE = 100;
+const SOURCE_KEYS = { selection: 'source_selection', hover: 'source_hover', menu: 'source_selection', translator: 'nav_translator' };
+
+await boot({ page: 'history', titleKey: 'nav_history' });
+
+const list = $('#list');
+const search = $('#search');
+let entries = [];
+let limit = PAGE_SIZE;
+
+function renderItem(entry) {
+    const link = entry.url && /^https?:/.test(entry.url)
+        ? h('a', { href: entry.url, target: '_blank', rel: 'noopener', title: entry.url }, hostOf(entry.url))
+        : null;
+    const texts = h('div', { class: 'texts', onclick: () => item.classList.toggle('open') },
+        h('p', { class: 'original' }, entry.original),
+        h('p', { class: 'translation' }, entry.translation));
+    const item = h('article', { class: 'item' },
+        h('div', { class: 'meta' },
+            h('span', { class: 'dir' }, `${displayLanguage(entry.from)} \u2192 ${displayLanguage(entry.to)}`),
+            h('time', {}, formatTime(entry.timestamp)),
+            SOURCE_KEYS[entry.source] ? h('span', {}, t(SOURCE_KEYS[entry.source])) : null,
+            link,
+            h('span', { class: 'actions' },
+                h('button', { class: 'btn btn-ghost btn-sm', type: 'button', onclick: () => copyText(entry.translation) }, t('copy')),
+                h('button', { class: 'btn btn-ghost btn-sm btn-danger', type: 'button', onclick: () => removeHistory(entry.id) }, t('delete')))),
+        texts);
+    return item;
 }
 
-// HTML 转义函数
-function escapeHtml(text) {
-    const div = document.createElement('div');
-    div.textContent = text;
-    return div.innerHTML;
-}
+function render() {
+    const query = search.value.trim().toLowerCase();
+    const matched = query
+        ? entries.filter((e) => e.original.toLowerCase().includes(query) || e.translation.toLowerCase().includes(query))
+        : entries;
 
-// URL 缩短函数
-function shortenUrl(url) {
-    try {
-        const urlObj = new URL(url);
-        let shortened = urlObj.hostname + urlObj.pathname;
-        if (shortened.length > 50) {
-            shortened = shortened.substring(0, 47) + '...';
-        }
-        return shortened;
-    } catch (e) {
-        return url;
+    $('#count').textContent = entries.length ? String(matched.length) : '';
+    $('#clear').hidden = !entries.length;
+    search.hidden = !entries.length;
+    $('#more').hidden = matched.length <= limit;
+
+    if (!matched.length) {
+        list.replaceChildren(h('div', { class: 'empty' },
+            h('h2', {}, t(entries.length ? 'no_results' : 'history_empty_title')),
+            entries.length ? null : h('p', {}, t('history_empty_text'))));
+        return;
     }
+
+    const days = new Map();
+    for (const entry of matched.slice(0, limit)) {
+        const day = formatDay(entry.timestamp);
+        if (!days.has(day)) days.set(day, []);
+        days.get(day).push(entry);
+    }
+    list.replaceChildren(...[...days].map(([day, items]) => h('section', { class: 'day' },
+        h('h2', {}, day),
+        h('div', { class: 'card' }, items.map(renderItem)))));
 }
 
-// 清空历史记录
-document.getElementById('clearHistory').addEventListener('click', () => {
-    if (confirm('确定要清空所有翻译历史吗？')) {
-        chrome.storage.local.set({ translationHistory: [] }, () => {
-            loadHistory();
-        });
-    }
+async function load() {
+    entries = await listHistory();
+    render();
+}
+
+search.addEventListener('input', () => {
+    limit = PAGE_SIZE;
+    render();
+});
+$('#more').addEventListener('click', () => {
+    limit += PAGE_SIZE;
+    render();
+});
+$('#clear').addEventListener('click', () => {
+    if (confirm(t('history_clear_confirm'))) clearHistory();
 });
 
-// 初始加载
-document.addEventListener('DOMContentLoaded', loadHistory); 
+onHistoryChanged(load);
+load();

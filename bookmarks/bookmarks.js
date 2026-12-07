@@ -1,137 +1,94 @@
-// DOM 元素
-const bookmarksGrid = document.getElementById('bookmarksGrid');
-const statusMessage = document.getElementById('statusMessage');
-const bookmarkTemplate = document.getElementById('bookmarkTemplate');
+import { boot } from '../shared/boot.js';
+import { t, uiLocale } from '../shared/i18n.js';
+import { listBookmarks, removeBookmark, getThumbnail, onBookmarksChanged } from '../shared/bookmarks.js';
+import { $, h, toast, hostOf } from '../shared/dom.js';
 
-// 显示状态消息
-function showStatus(message, type = '') {
-    statusMessage.textContent = message;
-    statusMessage.className = type;
-    setTimeout(() => {
-        statusMessage.textContent = '';
-        statusMessage.className = '';
-    }, 3000);
-}
+const MAX_FILTER_TAGS = 12;
 
-// 格式化日期
-function formatDate(date) {
-    return new Date(date).toLocaleDateString('zh-CN', {
-        year: 'numeric',
-        month: '2-digit',
-        day: '2-digit'
+await boot({ page: 'bookmarks', titleKey: 'nav_bookmarks' });
+
+const grid = $('#grid');
+const filters = $('#filters');
+const search = $('#search');
+const dateFormat = new Intl.DateTimeFormat(uiLocale(), { year: 'numeric', month: 'short', day: 'numeric' });
+let bookmarks = [];
+let activeTag = null;
+
+function renderCard(bookmark) {
+    const host = hostOf(bookmark.url);
+    const thumb = h('a', { class: 'thumb', href: bookmark.url, target: '_blank', rel: 'noopener', tabIndex: -1, 'aria-hidden': 'true' },
+        h('span', { class: 'letter' }, (host || bookmark.title || '?').charAt(0)));
+    getThumbnail(bookmark.thumbnailId).then((data) => {
+        if (data) thumb.replaceChildren(h('img', { src: data, alt: '', loading: 'lazy' }));
     });
+
+    const tags = (bookmark.tags || []).map((tag) => h('span', { class: 'badge' }, tag));
+    if (bookmark.sentiment === 'positive' || bookmark.sentiment === 'negative') {
+        tags.push(h('span', { class: `badge ${bookmark.sentiment}` }, t(`sentiment_${bookmark.sentiment}`)));
+    }
+
+    return h('article', { class: 'card bm' },
+        thumb,
+        h('div', { class: 'bm-body' },
+            h('a', { class: 'bm-title', href: bookmark.url, target: '_blank', rel: 'noopener', title: bookmark.title }, bookmark.title || host),
+            h('div', { class: 'bm-meta' }, `${host} · ${dateFormat.format(new Date(bookmark.date))}`),
+            tags.length ? h('div', { class: 'bm-tags' }, tags) : null),
+        h('button', {
+            class: 'btn btn-sm remove',
+            type: 'button',
+            title: t('delete'),
+            'aria-label': t('delete'),
+            onclick: async () => {
+                await removeBookmark(bookmark.url);
+                toast(t('deleted'));
+            }
+        }, '\u00d7'));
 }
 
-// 渲染书签
-async function renderBookmarks(bookmarks) {
-    bookmarksGrid.innerHTML = '';
-    
+function renderFilters() {
+    const counts = new Map();
     for (const bookmark of bookmarks) {
-        const card = bookmarkTemplate.content.cloneNode(true);
-        
-        const img = card.querySelector('img');
-        const title = card.querySelector('.title');
-        const url = card.querySelector('.url');
-        const tagsContainer = card.querySelector('.tags');
-        const sentimentContainer = card.querySelector('.sentiment');
-        const date = card.querySelector('.date');
-        const deleteBtn = card.querySelector('.delete-btn');
-        
-        // 设置基本信息
-        title.textContent = bookmark.title;
-        url.href = bookmark.url;
-        url.textContent = bookmark.url;
-        date.textContent = formatDate(bookmark.date);
-        
-        // 加载缩略图
-        if (bookmark.thumbnailId) {
-            try {
-                const result = await chrome.storage.local.get(bookmark.thumbnailId);
-                if (result[bookmark.thumbnailId]) {
-                    img.src = result[bookmark.thumbnailId];
-                } else {
-                    img.src = `chrome://favicon/${bookmark.url}`;
-                }
-            } catch (error) {
-                console.error('加载缩略图失败:', error);
-                img.src = `chrome://favicon/${bookmark.url}`;
-            }
-        } else {
-            img.src = `chrome://favicon/${bookmark.url}`;
-        }
-        
-        // 添加图片加载错误处理
-        img.onerror = () => {
-            img.src = `chrome://favicon/${bookmark.url}`;
-        };
-        
-        // 渲染标签
-        if (bookmark.tags && bookmark.tags.length > 0) {
-            bookmark.tags.forEach(tag => {
-                const tagElement = document.createElement('span');
-                tagElement.className = 'tag';
-                tagElement.textContent = tag;
-                tagsContainer.appendChild(tagElement);
-            });
-        }
-        
-        // 渲染情绪
-        if (bookmark.sentiment) {
-            const sentimentIcon = document.createElement('span');
-            sentimentIcon.className = 'sentiment-icon';
-            const sentimentText = document.createElement('span');
-            sentimentContainer.className = `sentiment ${bookmark.sentiment}`;
-            
-            switch (bookmark.sentiment) {
-                case 'positive':
-                    sentimentText.textContent = '正面';
-                    break;
-                case 'negative':
-                    sentimentText.textContent = '负面';
-                    break;
-                default:
-                    sentimentText.textContent = '中性';
-            }
-            
-            sentimentContainer.appendChild(sentimentIcon);
-            sentimentContainer.appendChild(sentimentText);
-        }
-        
-        deleteBtn.addEventListener('click', () => deleteBookmark(bookmark.url));
-        
-        bookmarksGrid.appendChild(card);
+        for (const tag of bookmark.tags || []) counts.set(tag, (counts.get(tag) || 0) + 1);
     }
+    if (activeTag && !counts.has(activeTag)) activeTag = null;
+    const top = [...counts].sort((a, b) => b[1] - a[1]).slice(0, MAX_FILTER_TAGS);
+    filters.replaceChildren(...top.map(([tag]) => h('button', {
+        class: 'chip',
+        type: 'button',
+        'aria-pressed': String(tag === activeTag),
+        onclick: () => {
+            activeTag = tag === activeTag ? null : tag;
+            render();
+        }
+    }, tag)));
 }
 
-// 删除书签
-async function deleteBookmark(url) {
-    try {
-        const result = await chrome.storage.local.get(['bookmarks']);
-        let bookmarks = result.bookmarks || [];
-        
-        // 找到要删除的书签
-        const bookmarkToDelete = bookmarks.find(b => b.url === url);
-        if (bookmarkToDelete && bookmarkToDelete.thumbnailId) {
-            // 删除对应的缩略图
-            await chrome.storage.local.remove(bookmarkToDelete.thumbnailId);
-        }
-        
-        // 更新书签列表
-        bookmarks = bookmarks.filter(b => b.url !== url);
-        await chrome.storage.local.set({ bookmarks });
-        
-        renderBookmarks(bookmarks);
-        showStatus('删除成功', 'success');
-    } catch (error) {
-        console.error('删除书签失败:', error);
-        showStatus('删除失败', 'error');
-    }
-}
-
-// 初始化
-document.addEventListener('DOMContentLoaded', () => {
-    chrome.storage.local.get(['bookmarks'], result => {
-        const bookmarks = result.bookmarks || [];
-        renderBookmarks(bookmarks);
+function render() {
+    renderFilters();
+    const query = search.value.trim().toLowerCase();
+    const matched = bookmarks.filter((b) => {
+        if (activeTag && !(b.tags || []).includes(activeTag)) return false;
+        if (!query) return true;
+        return [b.title, b.url, ...(b.tags || [])].some((field) => String(field || '').toLowerCase().includes(query));
     });
-}); 
+
+    $('#count').textContent = bookmarks.length ? String(matched.length) : '';
+    search.hidden = !bookmarks.length;
+
+    if (!matched.length) {
+        grid.replaceChildren(h('div', { class: 'empty' },
+            h('h2', {}, t(bookmarks.length ? 'no_results' : 'bookmarks_empty_title')),
+            bookmarks.length ? null : h('p', {}, t('bookmarks_empty_text'))));
+        return;
+    }
+    grid.replaceChildren(...matched.map(renderCard));
+}
+
+async function load() {
+    bookmarks = await listBookmarks();
+    render();
+}
+
+search.addEventListener('input', render);
+onBookmarksChanged(load);
+load();

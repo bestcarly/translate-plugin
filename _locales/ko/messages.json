@@ -1,0 +1,437 @@
+{
+  "app_desc": {
+    "message": "오픈소스 AI 브라우저 도우미. 내 LLM으로 선택한 텍스트와 마우스를 올린 텍스트를 번역하고, 페이지를 모으고, 쿠키를 확인합니다."
+  },
+  "nav_translator": {
+    "message": "번역기"
+  },
+  "nav_history": {
+    "message": "번역 기록"
+  },
+  "nav_bookmarks": {
+    "message": "북마크"
+  },
+  "nav_cookies": {
+    "message": "쿠키 검사"
+  },
+  "nav_settings": {
+    "message": "설정"
+  },
+  "copy": {
+    "message": "복사"
+  },
+  "copied": {
+    "message": "복사됨"
+  },
+  "copy_failed": {
+    "message": "복사하지 못했습니다"
+  },
+  "paste": {
+    "message": "붙여넣기"
+  },
+  "paste_failed": {
+    "message": "클립보드를 읽을 수 없습니다"
+  },
+  "clear": {
+    "message": "지우기"
+  },
+  "clear_all": {
+    "message": "모두 지우기"
+  },
+  "close": {
+    "message": "닫기"
+  },
+  "delete": {
+    "message": "삭제"
+  },
+  "deleted": {
+    "message": "삭제됨"
+  },
+  "search": {
+    "message": "검색"
+  },
+  "refresh": {
+    "message": "새로고침"
+  },
+  "show": {
+    "message": "표시"
+  },
+  "hide": {
+    "message": "숨기기"
+  },
+  "saved": {
+    "message": "저장됨"
+  },
+  "show_more": {
+    "message": "더 보기"
+  },
+  "no_results": {
+    "message": "일치하는 결과가 없습니다"
+  },
+  "translate": {
+    "message": "번역"
+  },
+  "stop": {
+    "message": "중지"
+  },
+  "translating": {
+    "message": "번역 중"
+  },
+  "open_settings": {
+    "message": "설정 열기"
+  },
+  "filter_all": {
+    "message": "전체"
+  },
+  "lang_auto": {
+    "message": "언어 감지"
+  },
+  "lang_custom": {
+    "message": "다른 언어…"
+  },
+  "lang_custom_placeholder": {
+    "message": "언어 이름 입력 (예: 태국어)"
+  },
+  "status_ready": {
+    "message": "준비됨"
+  },
+  "status_unconfigured": {
+    "message": "모델 서비스가 설정되지 않았습니다"
+  },
+  "status_ollama_down": {
+    "message": "Ollama에 연결할 수 없습니다"
+  },
+  "popup_setup_text": {
+    "message": "모델 서비스를 설정하면 번역을 시작할 수 있습니다."
+  },
+  "popup_setup_action": {
+    "message": "설정하기"
+  },
+  "popup_bookmark": {
+    "message": "현재 페이지 북마크"
+  },
+  "bookmark_saving": {
+    "message": "저장 중…"
+  },
+  "bookmark_saved": {
+    "message": "북마크에 저장했습니다"
+  },
+  "bookmark_exists": {
+    "message": "이미 북마크한 페이지입니다"
+  },
+  "bookmark_unsupported": {
+    "message": "이 페이지는 북마크할 수 없습니다"
+  },
+  "bookmark_failed": {
+    "message": "북마크를 저장하지 못했습니다"
+  },
+  "menu_translate": {
+    "message": "선택한 텍스트 번역"
+  },
+  "menu_bookmark": {
+    "message": "Translate-AI에 북마크"
+  },
+  "section_service": {
+    "message": "모델 서비스"
+  },
+  "section_service_desc": {
+    "message": "Translate-AI는 선택한 서비스에 직접 연결합니다. 다른 서버를 거치지 않습니다."
+  },
+  "opt_provider": {
+    "message": "제공자"
+  },
+  "provider_openai": {
+    "message": "OpenAI 호환"
+  },
+  "opt_endpoint": {
+    "message": "기본 URL"
+  },
+  "opt_endpoint_help": {
+    "message": "OpenAI, DashScope, DeepSeek, 로컬 LM Studio 등 OpenAI 호환 엔드포인트를 모두 사용할 수 있습니다."
+  },
+  "opt_api_key": {
+    "message": "API 키"
+  },
+  "opt_api_key_help": {
+    "message": "이 브라우저에만 저장됩니다. 동기화되지 않으며 지정한 엔드포인트 외에는 전송되지 않습니다."
+  },
+  "opt_model": {
+    "message": "모델"
+  },
+  "fetch_models": {
+    "message": "목록 가져오기"
+  },
+  "models_found": {
+    "message": "사용 가능한 모델 $1개"
+  },
+  "opt_ollama_help": {
+    "message": "요청이 403으로 거부되면 OLLAMA_ORIGINS=chrome-extension://* 를 설정하고 Ollama를 시작하세요."
+  },
+  "opt_max_tokens": {
+    "message": "최대 출력 토큰"
+  },
+  "opt_max_tokens_help": {
+    "message": "한 번의 응답 길이 상한입니다."
+  },
+  "test_connection": {
+    "message": "연결 테스트"
+  },
+  "test_running": {
+    "message": "\"Hello, world!\" 번역 중…"
+  },
+  "test_ok": {
+    "message": "정상 작동, $1밀리초 만에 응답: $2"
+  },
+  "section_page": {
+    "message": "페이지 번역"
+  },
+  "section_page_desc": {
+    "message": "웹 페이지에서 텍스트를 선택하거나 마우스를 올리면 번역합니다. 이 설정은 번역기와 별개입니다."
+  },
+  "opt_translate_to": {
+    "message": "번역할 언어"
+  },
+  "opt_translate_to_help": {
+    "message": "이미 이 언어로 된 텍스트는 건너뜁니다."
+  },
+  "opt_selection": {
+    "message": "선택 번역"
+  },
+  "opt_selection_help": {
+    "message": "텍스트를 선택하면 바로 번역을 표시합니다."
+  },
+  "opt_hover": {
+    "message": "마우스 오버 번역"
+  },
+  "opt_hover_help": {
+    "message": "포인터가 텍스트 위에 머무르면 번역을 표시합니다."
+  },
+  "opt_hover_trigger": {
+    "message": "마우스 오버 실행 방식"
+  },
+  "hover_trigger_auto": {
+    "message": "잠시 머무르면 자동 번역"
+  },
+  "hover_trigger_hold": {
+    "message": "$1 키를 누르고 있을 때 번역"
+  },
+  "opt_hover_delay": {
+    "message": "마우스 오버 지연(밀리초)"
+  },
+  "opt_hover_delay_help": {
+    "message": "포인터가 머무른 뒤 번역을 시작하기까지의 시간입니다."
+  },
+  "opt_cooldown": {
+    "message": "대기 시간(밀리초)"
+  },
+  "opt_cooldown_help": {
+    "message": "자동 마우스 오버 번역 사이의 최소 간격입니다."
+  },
+  "section_translator_desc": {
+    "message": "번역기 페이지의 기본 번역 방향입니다. 변경해도 페이지 번역에는 영향을 주지 않습니다."
+  },
+  "opt_source_language": {
+    "message": "원본 언어"
+  },
+  "opt_target_language": {
+    "message": "대상 언어"
+  },
+  "section_appearance": {
+    "message": "모양"
+  },
+  "section_appearance_desc": {
+    "message": "확장 프로그램 페이지의 테마와 페이지 안에 표시되는 번역 카드의 모양입니다."
+  },
+  "opt_theme": {
+    "message": "테마"
+  },
+  "theme_auto": {
+    "message": "시스템 설정"
+  },
+  "theme_light": {
+    "message": "밝게"
+  },
+  "theme_dark": {
+    "message": "어둡게"
+  },
+  "theme_custom": {
+    "message": "사용자 지정"
+  },
+  "opt_overlay_style": {
+    "message": "번역 카드"
+  },
+  "opt_overlay_style_help": {
+    "message": "선택하거나 마우스를 올린 텍스트 옆에 표시되는 카드입니다."
+  },
+  "opt_overlay_bg": {
+    "message": "배경색"
+  },
+  "opt_overlay_text": {
+    "message": "글자색"
+  },
+  "opt_overlay_opacity": {
+    "message": "불투명도"
+  },
+  "preview_text": {
+    "message": "번역은 페이지에서 이렇게 표시됩니다."
+  },
+  "section_general": {
+    "message": "일반"
+  },
+  "opt_ui_language": {
+    "message": "인터페이스 언어"
+  },
+  "opt_ui_language_help": {
+    "message": "Translate-AI의 메뉴와 페이지에 사용할 언어입니다."
+  },
+  "ui_language_auto": {
+    "message": "브라우저와 동일"
+  },
+  "opt_history": {
+    "message": "번역 기록 저장"
+  },
+  "opt_history_help": {
+    "message": "기록은 이 기기에만 저장되며, 같은 텍스트는 바로 결과를 보여줍니다."
+  },
+  "section_about": {
+    "message": "정보"
+  },
+  "about_privacy": {
+    "message": "Translate-AI는 어떤 데이터도 수집하지 않습니다. 텍스트는 설정한 모델 서비스로만 전송되며, API 키와 번역 기록, 북마크는 이 브라우저에 로컬로 저장됩니다."
+  },
+  "about_source": {
+    "message": "GitHub에서 소스 코드 보기"
+  },
+  "reset_settings": {
+    "message": "설정 초기화"
+  },
+  "reset_confirm": {
+    "message": "모든 설정을 기본값으로 되돌릴까요? API 키, 번역 기록, 북마크는 유지됩니다."
+  },
+  "translator_placeholder": {
+    "message": "번역할 텍스트를 입력하거나 붙여넣으세요"
+  },
+  "translator_output_placeholder": {
+    "message": "번역 결과"
+  },
+  "translator_source": {
+    "message": "원문"
+  },
+  "translator_hint": {
+    "message": "번역기는 별도의 언어 쌍을 사용합니다. 페이지 번역의 대상 언어는 설정에서 따로 지정합니다."
+  },
+  "swap_languages": {
+    "message": "언어 바꾸기"
+  },
+  "char_count": {
+    "message": "$1자"
+  },
+  "from_history": {
+    "message": "기록에서 가져옴"
+  },
+  "history_empty_title": {
+    "message": "아직 번역 기록이 없습니다"
+  },
+  "history_empty_text": {
+    "message": "웹 페이지와 번역기에서 번역한 내용이 여기에 표시됩니다."
+  },
+  "history_clear_confirm": {
+    "message": "번역 기록을 모두 삭제할까요?"
+  },
+  "source_selection": {
+    "message": "선택"
+  },
+  "source_hover": {
+    "message": "마우스 오버"
+  },
+  "bookmarks_empty_title": {
+    "message": "아직 북마크가 없습니다"
+  },
+  "bookmarks_empty_text": {
+    "message": "페이지를 마우스 오른쪽 버튼으로 클릭해 \"Translate-AI에 북마크\"를 선택하거나 도구 모음 팝업의 버튼을 사용하세요. 모델 서비스를 설정하면 태그가 자동으로 추가됩니다."
+  },
+  "sentiment_positive": {
+    "message": "긍정적"
+  },
+  "sentiment_negative": {
+    "message": "부정적"
+  },
+  "cookies_grant_title": {
+    "message": "쿠키 접근 허용"
+  },
+  "cookies_grant_text": {
+    "message": "현재 페이지에서 사용하는 쿠키를 표시하려면 쿠키를 읽을 권한이 필요합니다. 내용은 여기에만 표시되며 브라우저 밖으로 전송되지 않습니다."
+  },
+  "cookies_grant_action": {
+    "message": "권한 허용"
+  },
+  "cookies_unsupported_title": {
+    "message": "검사할 내용이 없습니다"
+  },
+  "cookies_unsupported_text": {
+    "message": "일반 웹 페이지를 열면 해당 페이지의 쿠키를 볼 수 있습니다."
+  },
+  "cookies_total": {
+    "message": "전체 쿠키"
+  },
+  "cookies_first_party": {
+    "message": "퍼스트 파티"
+  },
+  "cookies_third_party": {
+    "message": "서드 파티"
+  },
+  "cookies_search": {
+    "message": "이름 또는 도메인으로 필터"
+  },
+  "cookies_none": {
+    "message": "이 페이지에는 쿠키가 없습니다"
+  },
+  "cookie_value": {
+    "message": "값"
+  },
+  "cookie_domain": {
+    "message": "도메인"
+  },
+  "cookie_path": {
+    "message": "경로"
+  },
+  "cookie_expires": {
+    "message": "만료"
+  },
+  "cookie_session": {
+    "message": "브라우저를 닫을 때"
+  },
+  "cookie_unnamed": {
+    "message": "(이름 없음)"
+  },
+  "err_not_configured": {
+    "message": "먼저 설정에서 모델 서비스를 설정하세요."
+  },
+  "err_auth": {
+    "message": "서비스가 API 키를 거부했습니다."
+  },
+  "err_network": {
+    "message": "모델 서비스에 연결할 수 없습니다. 주소와 네트워크를 확인하세요."
+  },
+  "err_timeout": {
+    "message": "모델 서비스의 응답 시간이 초과되었습니다."
+  },
+  "err_ollama_origin": {
+    "message": "Ollama가 요청을 거부했습니다. OLLAMA_ORIGINS=chrome-extension://* 를 설정하고 시작하세요."
+  },
+  "err_not_found": {
+    "message": "모델 또는 엔드포인트를 찾을 수 없습니다. 기본 URL과 모델 이름을 확인하세요."
+  },
+  "err_rate_limit": {
+    "message": "요청이 너무 많습니다. 잠시 후 다시 시도하세요."
+  },
+  "err_empty": {
+    "message": "모델이 빈 응답을 반환했습니다."
+  },
+  "err_aborted": {
+    "message": "취소했습니다."
+  },
+  "err_generic": {
+    "message": "문제가 발생했습니다: $1"
+  }
+}

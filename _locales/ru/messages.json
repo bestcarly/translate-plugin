@@ -1,0 +1,437 @@
+{
+  "app_desc": {
+    "message": "ИИ-помощник с открытым кодом: перевод выделенного текста и текста под курсором через вашу LLM, закладки и проверка cookie."
+  },
+  "nav_translator": {
+    "message": "Переводчик"
+  },
+  "nav_history": {
+    "message": "История"
+  },
+  "nav_bookmarks": {
+    "message": "Закладки"
+  },
+  "nav_cookies": {
+    "message": "Инспектор cookie"
+  },
+  "nav_settings": {
+    "message": "Настройки"
+  },
+  "copy": {
+    "message": "Копировать"
+  },
+  "copied": {
+    "message": "Скопировано"
+  },
+  "copy_failed": {
+    "message": "Не удалось скопировать"
+  },
+  "paste": {
+    "message": "Вставить"
+  },
+  "paste_failed": {
+    "message": "Нет доступа к буферу обмена"
+  },
+  "clear": {
+    "message": "Очистить"
+  },
+  "clear_all": {
+    "message": "Очистить всё"
+  },
+  "close": {
+    "message": "Закрыть"
+  },
+  "delete": {
+    "message": "Удалить"
+  },
+  "deleted": {
+    "message": "Удалено"
+  },
+  "search": {
+    "message": "Поиск"
+  },
+  "refresh": {
+    "message": "Обновить"
+  },
+  "show": {
+    "message": "Показать"
+  },
+  "hide": {
+    "message": "Скрыть"
+  },
+  "saved": {
+    "message": "Сохранено"
+  },
+  "show_more": {
+    "message": "Показать ещё"
+  },
+  "no_results": {
+    "message": "Ничего не найдено"
+  },
+  "translate": {
+    "message": "Перевести"
+  },
+  "stop": {
+    "message": "Остановить"
+  },
+  "translating": {
+    "message": "Перевод"
+  },
+  "open_settings": {
+    "message": "Открыть настройки"
+  },
+  "filter_all": {
+    "message": "Все"
+  },
+  "lang_auto": {
+    "message": "Определить язык"
+  },
+  "lang_custom": {
+    "message": "Другой язык…"
+  },
+  "lang_custom_placeholder": {
+    "message": "Название языка, например тайский"
+  },
+  "status_ready": {
+    "message": "Готово"
+  },
+  "status_unconfigured": {
+    "message": "Сервис модели не настроен"
+  },
+  "status_ollama_down": {
+    "message": "Ollama недоступна"
+  },
+  "popup_setup_text": {
+    "message": "Добавьте сервис модели, чтобы начать переводить."
+  },
+  "popup_setup_action": {
+    "message": "Настроить"
+  },
+  "popup_bookmark": {
+    "message": "Добавить страницу в закладки"
+  },
+  "bookmark_saving": {
+    "message": "Сохранение…"
+  },
+  "bookmark_saved": {
+    "message": "Добавлено в закладки"
+  },
+  "bookmark_exists": {
+    "message": "Уже в закладках"
+  },
+  "bookmark_unsupported": {
+    "message": "Эту страницу нельзя добавить в закладки"
+  },
+  "bookmark_failed": {
+    "message": "Не удалось сохранить закладку"
+  },
+  "menu_translate": {
+    "message": "Перевести выделенное"
+  },
+  "menu_bookmark": {
+    "message": "Добавить в закладки Translate-AI"
+  },
+  "section_service": {
+    "message": "Сервис модели"
+  },
+  "section_service_desc": {
+    "message": "Translate-AI обращается напрямую к выбранному сервису. Другие серверы не используются."
+  },
+  "opt_provider": {
+    "message": "Провайдер"
+  },
+  "provider_openai": {
+    "message": "Совместимый с OpenAI"
+  },
+  "opt_endpoint": {
+    "message": "Базовый URL"
+  },
+  "opt_endpoint_help": {
+    "message": "Подойдёт любой совместимый с OpenAI адрес: OpenAI, DashScope, DeepSeek или локальный сервер LM Studio."
+  },
+  "opt_api_key": {
+    "message": "API-ключ"
+  },
+  "opt_api_key_help": {
+    "message": "Хранится только в этом браузере. Он не синхронизируется и отправляется только на указанный адрес."
+  },
+  "opt_model": {
+    "message": "Модель"
+  },
+  "fetch_models": {
+    "message": "Получить список"
+  },
+  "models_found": {
+    "message": "Доступно моделей: $1"
+  },
+  "opt_ollama_help": {
+    "message": "Если запросы отклоняются с кодом 403, запустите Ollama с OLLAMA_ORIGINS=chrome-extension://*"
+  },
+  "opt_max_tokens": {
+    "message": "Макс. токенов в ответе"
+  },
+  "opt_max_tokens_help": {
+    "message": "Ограничение длины одного ответа."
+  },
+  "test_connection": {
+    "message": "Проверить соединение"
+  },
+  "test_running": {
+    "message": "Переводим «Hello, world!»…"
+  },
+  "test_ok": {
+    "message": "Работает, ответ за $1 мс: $2"
+  },
+  "section_page": {
+    "message": "Перевод на страницах"
+  },
+  "section_page_desc": {
+    "message": "Переводите текст на любой веб-странице, выделяя его или наводя на него курсор. Эти настройки не зависят от переводчика."
+  },
+  "opt_translate_to": {
+    "message": "Переводить на"
+  },
+  "opt_translate_to_help": {
+    "message": "Текст, который уже на этом языке, пропускается."
+  },
+  "opt_selection": {
+    "message": "Перевод выделенного"
+  },
+  "opt_selection_help": {
+    "message": "Показывать перевод сразу после выделения текста."
+  },
+  "opt_hover": {
+    "message": "Перевод при наведении"
+  },
+  "opt_hover_help": {
+    "message": "Показывать перевод, когда курсор задерживается на фрагменте текста."
+  },
+  "opt_hover_trigger": {
+    "message": "Срабатывание при наведении"
+  },
+  "hover_trigger_auto": {
+    "message": "Автоматически после задержки"
+  },
+  "hover_trigger_hold": {
+    "message": "При удержании $1"
+  },
+  "opt_hover_delay": {
+    "message": "Задержка наведения (мс)"
+  },
+  "opt_hover_delay_help": {
+    "message": "Сколько курсор должен оставаться на месте до начала перевода."
+  },
+  "opt_cooldown": {
+    "message": "Пауза (мс)"
+  },
+  "opt_cooldown_help": {
+    "message": "Минимальный интервал между двумя автоматическими переводами при наведении."
+  },
+  "section_translator_desc": {
+    "message": "Направление перевода по умолчанию на странице переводчика. Его изменение не влияет на перевод на страницах."
+  },
+  "opt_source_language": {
+    "message": "Исходный язык"
+  },
+  "opt_target_language": {
+    "message": "Язык перевода"
+  },
+  "section_appearance": {
+    "message": "Оформление"
+  },
+  "section_appearance_desc": {
+    "message": "Тема страниц расширения и вид карточки перевода на веб-страницах."
+  },
+  "opt_theme": {
+    "message": "Тема"
+  },
+  "theme_auto": {
+    "message": "Системная"
+  },
+  "theme_light": {
+    "message": "Светлая"
+  },
+  "theme_dark": {
+    "message": "Тёмная"
+  },
+  "theme_custom": {
+    "message": "Своя"
+  },
+  "opt_overlay_style": {
+    "message": "Карточка перевода"
+  },
+  "opt_overlay_style_help": {
+    "message": "Карточка, которая появляется рядом с выделенным текстом или текстом под курсором."
+  },
+  "opt_overlay_bg": {
+    "message": "Цвет фона"
+  },
+  "opt_overlay_text": {
+    "message": "Цвет текста"
+  },
+  "opt_overlay_opacity": {
+    "message": "Непрозрачность"
+  },
+  "preview_text": {
+    "message": "Так перевод будет выглядеть на странице."
+  },
+  "section_general": {
+    "message": "Общие"
+  },
+  "opt_ui_language": {
+    "message": "Язык интерфейса"
+  },
+  "opt_ui_language_help": {
+    "message": "Язык меню и страниц Translate-AI."
+  },
+  "ui_language_auto": {
+    "message": "Как в браузере"
+  },
+  "opt_history": {
+    "message": "Сохранять историю переводов"
+  },
+  "opt_history_help": {
+    "message": "История хранится на этом устройстве и позволяет мгновенно отвечать на повторяющийся текст."
+  },
+  "section_about": {
+    "message": "О расширении"
+  },
+  "about_privacy": {
+    "message": "Translate-AI не собирает никаких данных. Текст отправляется только в настроенный вами сервис модели. API-ключ, история и закладки хранятся локально в этом браузере."
+  },
+  "about_source": {
+    "message": "Исходный код на GitHub"
+  },
+  "reset_settings": {
+    "message": "Сбросить настройки"
+  },
+  "reset_confirm": {
+    "message": "Сбросить все настройки к значениям по умолчанию? API-ключ, история и закладки сохранятся."
+  },
+  "translator_placeholder": {
+    "message": "Введите или вставьте текст для перевода"
+  },
+  "translator_output_placeholder": {
+    "message": "Перевод"
+  },
+  "translator_source": {
+    "message": "Исходный текст"
+  },
+  "translator_hint": {
+    "message": "У переводчика своя пара языков. Для перевода на страницах используется язык, выбранный в настройках."
+  },
+  "swap_languages": {
+    "message": "Поменять языки местами"
+  },
+  "char_count": {
+    "message": "Символов: $1"
+  },
+  "from_history": {
+    "message": "Из истории"
+  },
+  "history_empty_title": {
+    "message": "Переводов пока нет"
+  },
+  "history_empty_text": {
+    "message": "Здесь появятся переводы, сделанные на веб-страницах и в переводчике."
+  },
+  "history_clear_confirm": {
+    "message": "Удалить всю историю переводов?"
+  },
+  "source_selection": {
+    "message": "Выделение"
+  },
+  "source_hover": {
+    "message": "Наведение"
+  },
+  "bookmarks_empty_title": {
+    "message": "Закладок пока нет"
+  },
+  "bookmarks_empty_text": {
+    "message": "Щёлкните правой кнопкой мыши на любой странице и выберите «Добавить в закладки Translate-AI» или воспользуйтесь кнопкой во всплывающем окне расширения. Когда сервис модели настроен, теги добавляются автоматически."
+  },
+  "sentiment_positive": {
+    "message": "Позитивно"
+  },
+  "sentiment_negative": {
+    "message": "Негативно"
+  },
+  "cookies_grant_title": {
+    "message": "Разрешите доступ к cookie"
+  },
+  "cookies_grant_text": {
+    "message": "Чтобы показать cookie, которые использует текущая страница, Translate-AI нужно разрешение на чтение cookie. Они только отображаются здесь и не покидают ваш браузер."
+  },
+  "cookies_grant_action": {
+    "message": "Разрешить доступ"
+  },
+  "cookies_unsupported_title": {
+    "message": "Здесь нечего проверять"
+  },
+  "cookies_unsupported_text": {
+    "message": "Откройте обычную веб-страницу, чтобы увидеть её cookie."
+  },
+  "cookies_total": {
+    "message": "Всего cookie"
+  },
+  "cookies_first_party": {
+    "message": "Основные"
+  },
+  "cookies_third_party": {
+    "message": "Сторонние"
+  },
+  "cookies_search": {
+    "message": "Фильтр по имени или домену"
+  },
+  "cookies_none": {
+    "message": "У этой страницы нет cookie"
+  },
+  "cookie_value": {
+    "message": "Значение"
+  },
+  "cookie_domain": {
+    "message": "Домен"
+  },
+  "cookie_path": {
+    "message": "Путь"
+  },
+  "cookie_expires": {
+    "message": "Истекает"
+  },
+  "cookie_session": {
+    "message": "При закрытии браузера"
+  },
+  "cookie_unnamed": {
+    "message": "(без имени)"
+  },
+  "err_not_configured": {
+    "message": "Сначала настройте сервис модели в настройках."
+  },
+  "err_auth": {
+    "message": "Сервис отклонил API-ключ."
+  },
+  "err_network": {
+    "message": "Не удалось подключиться к сервису модели. Проверьте адрес и сеть."
+  },
+  "err_timeout": {
+    "message": "Сервис модели отвечает слишком долго."
+  },
+  "err_ollama_origin": {
+    "message": "Ollama отклонила запрос. Запустите её с OLLAMA_ORIGINS=chrome-extension://*"
+  },
+  "err_not_found": {
+    "message": "Модель или адрес не найдены. Проверьте базовый URL и название модели."
+  },
+  "err_rate_limit": {
+    "message": "Слишком много запросов. Повторите попытку чуть позже."
+  },
+  "err_empty": {
+    "message": "Модель вернула пустой ответ."
+  },
+  "err_aborted": {
+    "message": "Отменено."
+  },
+  "err_generic": {
+    "message": "Что-то пошло не так: $1"
+  }
+}

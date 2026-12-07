@@ -1,0 +1,437 @@
+{
+  "app_desc": {
+    "message": "Assistant IA open source : traduisez la sélection ou le texte survolé avec votre LLM, gardez des pages, inspectez les cookies."
+  },
+  "nav_translator": {
+    "message": "Traducteur"
+  },
+  "nav_history": {
+    "message": "Historique"
+  },
+  "nav_bookmarks": {
+    "message": "Favoris"
+  },
+  "nav_cookies": {
+    "message": "Inspecteur de cookies"
+  },
+  "nav_settings": {
+    "message": "Paramètres"
+  },
+  "copy": {
+    "message": "Copier"
+  },
+  "copied": {
+    "message": "Copié"
+  },
+  "copy_failed": {
+    "message": "Copie impossible"
+  },
+  "paste": {
+    "message": "Coller"
+  },
+  "paste_failed": {
+    "message": "Accès au presse-papiers refusé"
+  },
+  "clear": {
+    "message": "Effacer"
+  },
+  "clear_all": {
+    "message": "Tout effacer"
+  },
+  "close": {
+    "message": "Fermer"
+  },
+  "delete": {
+    "message": "Supprimer"
+  },
+  "deleted": {
+    "message": "Supprimé"
+  },
+  "search": {
+    "message": "Rechercher"
+  },
+  "refresh": {
+    "message": "Actualiser"
+  },
+  "show": {
+    "message": "Afficher"
+  },
+  "hide": {
+    "message": "Masquer"
+  },
+  "saved": {
+    "message": "Enregistré"
+  },
+  "show_more": {
+    "message": "Afficher plus"
+  },
+  "no_results": {
+    "message": "Aucun résultat"
+  },
+  "translate": {
+    "message": "Traduire"
+  },
+  "stop": {
+    "message": "Arrêter"
+  },
+  "translating": {
+    "message": "Traduction en cours"
+  },
+  "open_settings": {
+    "message": "Ouvrir les paramètres"
+  },
+  "filter_all": {
+    "message": "Tous"
+  },
+  "lang_auto": {
+    "message": "Détecter la langue"
+  },
+  "lang_custom": {
+    "message": "Autre langue…"
+  },
+  "lang_custom_placeholder": {
+    "message": "Nom de la langue, par ex. thaï"
+  },
+  "status_ready": {
+    "message": "Prêt"
+  },
+  "status_unconfigured": {
+    "message": "Service de modèle non configuré"
+  },
+  "status_ollama_down": {
+    "message": "Ollama est injoignable"
+  },
+  "popup_setup_text": {
+    "message": "Ajoutez un service de modèle pour commencer à traduire."
+  },
+  "popup_setup_action": {
+    "message": "Configurer"
+  },
+  "popup_bookmark": {
+    "message": "Ajouter cette page aux favoris"
+  },
+  "bookmark_saving": {
+    "message": "Enregistrement…"
+  },
+  "bookmark_saved": {
+    "message": "Ajouté aux favoris"
+  },
+  "bookmark_exists": {
+    "message": "Déjà dans les favoris"
+  },
+  "bookmark_unsupported": {
+    "message": "Cette page ne peut pas être ajoutée"
+  },
+  "bookmark_failed": {
+    "message": "Impossible d'enregistrer le favori"
+  },
+  "menu_translate": {
+    "message": "Traduire la sélection"
+  },
+  "menu_bookmark": {
+    "message": "Ajouter aux favoris Translate-AI"
+  },
+  "section_service": {
+    "message": "Service de modèle"
+  },
+  "section_service_desc": {
+    "message": "Translate-AI communique directement avec le service choisi. Rien ne transite par d'autres serveurs."
+  },
+  "opt_provider": {
+    "message": "Fournisseur"
+  },
+  "provider_openai": {
+    "message": "Compatible OpenAI"
+  },
+  "opt_endpoint": {
+    "message": "URL de base"
+  },
+  "opt_endpoint_help": {
+    "message": "Tout point d'accès compatible OpenAI convient : OpenAI, DashScope, DeepSeek ou un serveur LM Studio local."
+  },
+  "opt_api_key": {
+    "message": "Clé API"
+  },
+  "opt_api_key_help": {
+    "message": "Stockée uniquement dans ce navigateur. Elle n'est jamais synchronisée ni envoyée ailleurs qu'à votre point d'accès."
+  },
+  "opt_model": {
+    "message": "Modèle"
+  },
+  "fetch_models": {
+    "message": "Récupérer la liste"
+  },
+  "models_found": {
+    "message": "$1 modèles disponibles"
+  },
+  "opt_ollama_help": {
+    "message": "Si les requêtes sont refusées avec une erreur 403, lancez Ollama avec OLLAMA_ORIGINS=chrome-extension://*"
+  },
+  "opt_max_tokens": {
+    "message": "Jetons de sortie max."
+  },
+  "opt_max_tokens_help": {
+    "message": "Longueur maximale d'une réponse."
+  },
+  "test_connection": {
+    "message": "Tester la connexion"
+  },
+  "test_running": {
+    "message": "Traduction de « Hello, world! »…"
+  },
+  "test_ok": {
+    "message": "Tout fonctionne, réponse en $1 ms : $2"
+  },
+  "section_page": {
+    "message": "Traduction des pages"
+  },
+  "section_page_desc": {
+    "message": "Traduisez le texte de n'importe quelle page en le sélectionnant ou en le survolant. Ces réglages sont indépendants du traducteur."
+  },
+  "opt_translate_to": {
+    "message": "Traduire en"
+  },
+  "opt_translate_to_help": {
+    "message": "Le texte déjà dans cette langue est ignoré."
+  },
+  "opt_selection": {
+    "message": "Traduire la sélection"
+  },
+  "opt_selection_help": {
+    "message": "Affiche la traduction dès que vous sélectionnez du texte."
+  },
+  "opt_hover": {
+    "message": "Traduire au survol"
+  },
+  "opt_hover_help": {
+    "message": "Affiche la traduction lorsque le pointeur s'arrête sur un bloc de texte."
+  },
+  "opt_hover_trigger": {
+    "message": "Déclenchement au survol"
+  },
+  "hover_trigger_auto": {
+    "message": "Automatiquement après un délai"
+  },
+  "hover_trigger_hold": {
+    "message": "En maintenant $1"
+  },
+  "opt_hover_delay": {
+    "message": "Délai de survol (ms)"
+  },
+  "opt_hover_delay_help": {
+    "message": "Durée d'immobilité du pointeur avant la traduction."
+  },
+  "opt_cooldown": {
+    "message": "Temps de repos (ms)"
+  },
+  "opt_cooldown_help": {
+    "message": "Pause minimale entre deux traductions automatiques au survol."
+  },
+  "section_translator_desc": {
+    "message": "Sens de traduction par défaut du traducteur. Le modifier n'affecte jamais la traduction des pages."
+  },
+  "opt_source_language": {
+    "message": "Langue source"
+  },
+  "opt_target_language": {
+    "message": "Langue cible"
+  },
+  "section_appearance": {
+    "message": "Apparence"
+  },
+  "section_appearance_desc": {
+    "message": "Thème des pages de l'extension et aspect de la carte de traduction affichée dans les pages."
+  },
+  "opt_theme": {
+    "message": "Thème"
+  },
+  "theme_auto": {
+    "message": "Système"
+  },
+  "theme_light": {
+    "message": "Clair"
+  },
+  "theme_dark": {
+    "message": "Sombre"
+  },
+  "theme_custom": {
+    "message": "Personnalisé"
+  },
+  "opt_overlay_style": {
+    "message": "Carte de traduction"
+  },
+  "opt_overlay_style_help": {
+    "message": "La carte affichée près du texte sélectionné ou survolé."
+  },
+  "opt_overlay_bg": {
+    "message": "Couleur de fond"
+  },
+  "opt_overlay_text": {
+    "message": "Couleur du texte"
+  },
+  "opt_overlay_opacity": {
+    "message": "Opacité"
+  },
+  "preview_text": {
+    "message": "Voici à quoi ressemblera une traduction dans la page."
+  },
+  "section_general": {
+    "message": "Général"
+  },
+  "opt_ui_language": {
+    "message": "Langue de l'interface"
+  },
+  "opt_ui_language_help": {
+    "message": "Langue des menus et des pages de Translate-AI."
+  },
+  "ui_language_auto": {
+    "message": "Identique au navigateur"
+  },
+  "opt_history": {
+    "message": "Enregistrer l'historique des traductions"
+  },
+  "opt_history_help": {
+    "message": "L'historique reste sur cet appareil et permet de répondre instantanément aux textes déjà traduits."
+  },
+  "section_about": {
+    "message": "À propos"
+  },
+  "about_privacy": {
+    "message": "Translate-AI ne collecte aucune donnée. Le texte est envoyé uniquement au service de modèle que vous configurez. Votre clé API, votre historique et vos favoris sont stockés localement dans ce navigateur."
+  },
+  "about_source": {
+    "message": "Code source sur GitHub"
+  },
+  "reset_settings": {
+    "message": "Réinitialiser les paramètres"
+  },
+  "reset_confirm": {
+    "message": "Rétablir tous les paramètres par défaut ? Votre clé API, votre historique et vos favoris sont conservés."
+  },
+  "translator_placeholder": {
+    "message": "Saisissez ou collez le texte à traduire"
+  },
+  "translator_output_placeholder": {
+    "message": "Traduction"
+  },
+  "translator_source": {
+    "message": "Texte source"
+  },
+  "translator_hint": {
+    "message": "Le traducteur conserve sa propre paire de langues. La traduction des pages utilise la langue cible choisie dans les paramètres."
+  },
+  "swap_languages": {
+    "message": "Inverser les langues"
+  },
+  "char_count": {
+    "message": "$1 caractères"
+  },
+  "from_history": {
+    "message": "Depuis l'historique"
+  },
+  "history_empty_title": {
+    "message": "Aucune traduction pour le moment"
+  },
+  "history_empty_text": {
+    "message": "Les traductions effectuées dans les pages web et dans le traducteur apparaîtront ici."
+  },
+  "history_clear_confirm": {
+    "message": "Supprimer tout l'historique des traductions ?"
+  },
+  "source_selection": {
+    "message": "Sélection"
+  },
+  "source_hover": {
+    "message": "Survol"
+  },
+  "bookmarks_empty_title": {
+    "message": "Aucun favori pour le moment"
+  },
+  "bookmarks_empty_text": {
+    "message": "Faites un clic droit sur une page et choisissez « Ajouter aux favoris Translate-AI », ou utilisez le bouton de la fenêtre de l'extension. Des étiquettes sont ajoutées automatiquement dès qu'un service de modèle est configuré."
+  },
+  "sentiment_positive": {
+    "message": "Positif"
+  },
+  "sentiment_negative": {
+    "message": "Négatif"
+  },
+  "cookies_grant_title": {
+    "message": "Autoriser l'accès aux cookies"
+  },
+  "cookies_grant_text": {
+    "message": "Pour lister les cookies utilisés par la page en cours, Translate-AI a besoin de l'autorisation de lire les cookies. Ils sont seulement affichés ici et ne quittent jamais votre navigateur."
+  },
+  "cookies_grant_action": {
+    "message": "Autoriser l'accès"
+  },
+  "cookies_unsupported_title": {
+    "message": "Rien à inspecter ici"
+  },
+  "cookies_unsupported_text": {
+    "message": "Ouvrez une page web ordinaire pour voir ses cookies."
+  },
+  "cookies_total": {
+    "message": "Cookies"
+  },
+  "cookies_first_party": {
+    "message": "Internes"
+  },
+  "cookies_third_party": {
+    "message": "Tiers"
+  },
+  "cookies_search": {
+    "message": "Filtrer par nom ou domaine"
+  },
+  "cookies_none": {
+    "message": "Cette page n'a aucun cookie"
+  },
+  "cookie_value": {
+    "message": "Valeur"
+  },
+  "cookie_domain": {
+    "message": "Domaine"
+  },
+  "cookie_path": {
+    "message": "Chemin"
+  },
+  "cookie_expires": {
+    "message": "Expiration"
+  },
+  "cookie_session": {
+    "message": "À la fermeture du navigateur"
+  },
+  "cookie_unnamed": {
+    "message": "(sans nom)"
+  },
+  "err_not_configured": {
+    "message": "Configurez d'abord un service de modèle dans les paramètres."
+  },
+  "err_auth": {
+    "message": "Le service a refusé la clé API."
+  },
+  "err_network": {
+    "message": "Impossible de joindre le service de modèle. Vérifiez l'adresse et votre réseau."
+  },
+  "err_timeout": {
+    "message": "Le service de modèle a mis trop de temps à répondre."
+  },
+  "err_ollama_origin": {
+    "message": "Ollama a refusé la requête. Lancez-le avec OLLAMA_ORIGINS=chrome-extension://*"
+  },
+  "err_not_found": {
+    "message": "Modèle ou point d'accès introuvable. Vérifiez l'URL de base et le nom du modèle."
+  },
+  "err_rate_limit": {
+    "message": "Trop de requêtes. Réessayez dans un instant."
+  },
+  "err_empty": {
+    "message": "Le modèle a renvoyé une réponse vide."
+  },
+  "err_aborted": {
+    "message": "Annulé."
+  },
+  "err_generic": {
+    "message": "Une erreur s'est produite : $1"
+  }
+}
