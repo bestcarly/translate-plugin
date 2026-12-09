@@ -23,7 +23,10 @@ class Element {
     getAttribute(name) { return this.attrs[name]; }
     setAttribute() {}
     attachShadow() { return new Element(); }
-    querySelector() { return new Element(); }
+    querySelector(selector) {
+        if (selector === '.close') return new Element();
+        return this.childNodes.find((child) => child.matches?.(selector)) || null;
+    }
     addEventListener() {}
     append() {}
 }
@@ -149,6 +152,16 @@ test('direct text in a layout container is readable without aggregating its desc
         await f.trigger(2000);
         assert.deepEqual(translated(f), ['Direct layout text'], tag);
     }
+});
+
+test('hovering a code wrapper does not translate its nested code block', async () => {
+    const f = await fixture();
+    const wrapper = new Element('div');
+    wrapper.childNodes = [new Element('pre')];
+    wrapper.innerText = 'npm ci && npm test';
+    f.move(wrapper);
+    await f.trigger(2000);
+    assert.deepEqual(translated(f), []);
 });
 
 test('default image hover reads the alt label, without OCR', async () => {

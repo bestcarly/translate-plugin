@@ -385,10 +385,11 @@
 
     function renderedText(target, localOnly) {
         const caret = caretElement(target);
-        for (let node = caret || target, depth = 0; node && depth < 4; node = composedParent(node), depth++) {
+        for (let node = caret && !blocked(caret) ? caret : target, depth = 0;
+            node && depth < 4; node = composedParent(node), depth++) {
             const layout = node.matches(LAYOUT_CONTAINERS);
             if (layout && node !== target) break;
-            const text = layout
+            const text = layout || node.querySelector(NOT_HOVERABLE)
                 ? Array.from(node.childNodes).filter((child) => child.nodeType === Node.TEXT_NODE)
                     .map((child) => child.nodeValue).join(' ').trim()
                 : (node.innerText ?? (node instanceof SVGElement ? node.textContent : '')).trim();
