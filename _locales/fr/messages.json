@@ -218,6 +218,15 @@
   "ocr_extension_id": {
     "message": "Identifiant de l’extension :"
   },
+  "ocr_install": {
+    "message": "Installer l'assistant"
+  },
+  "ocr_install_copy": {
+    "message": "Copier la commande"
+  },
+  "ocr_install_help": {
+    "message": "Choisissez votre navigateur, copiez la commande et collez-la dans le Terminal. Elle contient déjà l'installeur et l'ID de cette extension : rien d'autre à télécharger."
+  },
   "ocr_host_ready": {
     "message": "Assistant connecté."
   },
@@ -325,6 +334,51 @@
   },
   "opt_history_help": {
     "message": "L'historique reste sur cet appareil et permet de répondre instantanément aux textes déjà traduits."
+  },
+  "section_data": {
+    "message": "Données et sauvegarde"
+  },
+  "section_data_desc": {
+    "message": "Les réglages, la clé API, l'historique et les favoris sont stockés dans ce profil de navigateur, sous l'ID de cette extension. Rien n'est envoyé ailleurs."
+  },
+  "data_rule_keep": {
+    "message": "Conservé : redémarrage du navigateur, rechargement de l'extension ou mise à jour dans le même dossier."
+  },
+  "data_rule_lose": {
+    "message": "Perdu : suppression de l'extension ou chargement depuis un autre dossier. Une extension non empaquetée reçoit alors un nouvel ID et repart de zéro."
+  },
+  "data_rule_cross": {
+    "message": "Les autres navigateurs, profils et appareils ne partagent ni l'historique, ni les favoris, ni la clé API. Exportez une sauvegarde ici et importez-la là-bas."
+  },
+  "backup_include_key": {
+    "message": "Inclure la clé API"
+  },
+  "backup_include_key_help": {
+    "message": "Désactivé par défaut. Le fichier de sauvegarde contient la clé en clair."
+  },
+  "backup_export": {
+    "message": "Exporter une sauvegarde"
+  },
+  "backup_export_help": {
+    "message": "Télécharge les réglages, l'historique et les favoris dans un seul fichier JSON."
+  },
+  "backup_export_action": {
+    "message": "Exporter"
+  },
+  "backup_import": {
+    "message": "Importer une sauvegarde"
+  },
+  "backup_import_help": {
+    "message": "Les réglages sont remplacés. L'historique et les favoris sont fusionnés avec les données existantes."
+  },
+  "backup_import_action": {
+    "message": "Importer"
+  },
+  "backup_imported": {
+    "message": "$1 entrées d'historique et $2 favoris importés."
+  },
+  "backup_invalid": {
+    "message": "Ce fichier n'est pas une sauvegarde Translate-AI."
   },
   "section_about": {
     "message": "À propos"

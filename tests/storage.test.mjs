@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { installChrome } from './helpers.mjs';
 import { listHistory, addHistory, findCached, removeHistory, clearHistory } from '../shared/history.js';
 import { addBookmark, listBookmarks, updateBookmark, removeBookmark, getThumbnail } from '../shared/bookmarks.js';
+import { exportData, importData } from '../shared/backup.js';
 import { siteOf, domainMatches } from '../cookies/domains.js';
 
 test('legacy history entries are readable', async () => {
@@ -52,6 +53,39 @@ test('bookmarks: add, deduplicate, tag, remove with thumbnail cleanup', async ()
     await removeBookmark('https://a.com/');
     assert.equal((await listBookmarks()).length, 0);
     assert.equal(bookmark.thumbnailId in chrome.storage.local.store, false);
+});
+
+test('a backup restores settings, history and bookmarks in another browser profile', async () => {
+    installChrome({ sync: { pageTargetLanguage: 'ja', hoverDelay: 900 }, local: { apiKey: 'sk-user' } });
+    await addHistory({ original: 'Hello', translation: 'こんにちは', from: 'en', to: 'ja' });
+    await addBookmark({ title: 'A', url: 'https://a.com/', thumbnail: 'data:image/jpeg;base64,xx' });
+    const backup = JSON.parse(JSON.stringify(await exportData()));
+    assert.equal('apiKey' in backup, false);
+    assert.equal((await exportData({ includeApiKey: true })).apiKey, 'sk-user');
+
+    const chrome = installChrome({ sync: { schemaVersion: 2, hoverDelay: 300 } });
+    await addHistory({ original: 'Local', translation: 'ローカル', to: 'ja' });
+    await addBookmark({ title: 'Mine', url: 'https://a.com/' });
+    await addBookmark({ title: 'B', url: 'https://b.com/' });
+    backup.settings.hoverModifier = 42;
+    backup.settings.unknown = 'x';
+    backup.bookmarks.push({ title: 'bad', url: 'javascript:alert(1)' });
+    assert.deepEqual(await importData(backup), { history: 1, bookmarks: 0 });
+    assert.deepEqual(await importData(backup), { history: 1, bookmarks: 0 });
+    assert.equal(chrome.storage.sync.store.pageTargetLanguage, 'ja');
+    assert.equal(chrome.storage.sync.store.hoverDelay, 900);
+    assert.equal('hoverModifier' in chrome.storage.sync.store, false);
+    assert.equal('unknown' in chrome.storage.sync.store, false);
+    assert.equal('apiKey' in chrome.storage.local.store, false);
+    assert.deepEqual((await listHistory()).map((e) => e.original).sort(), ['Hello', 'Local']);
+    assert.deepEqual((await listBookmarks()).map((b) => b.title).sort(), ['B', 'Mine']);
+
+    installChrome();
+    assert.deepEqual(await importData(backup), { history: 1, bookmarks: 1 });
+    const [bookmark] = await listBookmarks();
+    assert.equal(await getThumbnail(bookmark.thumbnailId), 'data:image/jpeg;base64,xx');
+    await assert.rejects(importData({ format: 'other' }));
+    await assert.rejects(importData({ format: 'translate-ai-backup', version: 99 }));
 });
 
 test('cookie domain helpers', () => {

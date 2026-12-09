@@ -218,6 +218,15 @@
   "ocr_extension_id": {
     "message": "拡張機能 ID："
   },
+  "ocr_install": {
+    "message": "ヘルパーをインストール"
+  },
+  "ocr_install_copy": {
+    "message": "コマンドをコピー"
+  },
+  "ocr_install_help": {
+    "message": "ブラウザーを選び、コマンドをコピーして「ターミナル」に貼り付けて実行します。インストーラーとこの拡張機能の ID が含まれているため、ほかにダウンロードは不要です。"
+  },
   "ocr_host_ready": {
     "message": "ヘルパーに接続しました。"
   },
@@ -325,6 +334,51 @@
   },
   "opt_history_help": {
     "message": "履歴はこのデバイスにのみ保存され、同じテキストにはすぐに結果を返せます。"
+  },
+  "section_data": {
+    "message": "データとバックアップ"
+  },
+  "section_data_desc": {
+    "message": "設定、API キー、翻訳履歴、ブックマークは、このブラウザープロファイル内にこの拡張機能の ID に紐づけて保存されます。どこにもアップロードされません。"
+  },
+  "data_rule_keep": {
+    "message": "保持される場合：ブラウザーの再起動、拡張機能の再読み込み、同じフォルダーでの更新。"
+  },
+  "data_rule_lose": {
+    "message": "失われる場合：拡張機能の削除、または別のフォルダーからの読み込み。パッケージ化されていない拡張機能は新しい ID になり、空の状態から始まります。"
+  },
+  "data_rule_cross": {
+    "message": "他のブラウザー、プロファイル、デバイスとは履歴、ブックマーク、API キーを共有しません。ここでバックアップを書き出し、移行先で読み込んでください。"
+  },
+  "backup_include_key": {
+    "message": "API キーを含める"
+  },
+  "backup_include_key_help": {
+    "message": "既定ではオフです。バックアップファイルにはキーが平文で保存されます。"
+  },
+  "backup_export": {
+    "message": "バックアップを書き出す"
+  },
+  "backup_export_help": {
+    "message": "設定、履歴、ブックマークを 1 つの JSON ファイルとしてダウンロードします。"
+  },
+  "backup_export_action": {
+    "message": "書き出す"
+  },
+  "backup_import": {
+    "message": "バックアップを読み込む"
+  },
+  "backup_import_help": {
+    "message": "設定は置き換えられ、履歴とブックマークは既存のデータに統合されます。"
+  },
+  "backup_import_action": {
+    "message": "読み込む"
+  },
+  "backup_imported": {
+    "message": "履歴 $1 件とブックマーク $2 件を読み込みました。"
+  },
+  "backup_invalid": {
+    "message": "このファイルは Translate-AI のバックアップではありません。"
   },
   "section_about": {
     "message": "このアプリについて"

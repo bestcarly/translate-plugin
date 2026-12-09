@@ -69,6 +69,16 @@
             overflow-wrap: anywhere;
         }
         .body.error { color: var(--danger); }
+        .source {
+            padding: 8px 12px;
+            max-height: min(120px, 22vh);
+            overflow: auto;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+            font-size: 12px;
+            color: var(--muted);
+            border-bottom: 1px solid var(--line);
+        }
         .bar {
             display: flex;
             align-items: center;
@@ -78,7 +88,7 @@
             font-size: 12px;
             color: var(--muted);
         }
-        .bar[hidden], button[hidden] { display: none; }
+        .bar[hidden], .source[hidden], button[hidden] { display: none; }
         .dir { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
         button {
             all: unset;
@@ -115,7 +125,7 @@
     `;
 
     const listeners = new AbortController();
-    let host, card, bodyEl, barEl, dirEl, copyBtn, settingsBtn;
+    let host, card, sourceEl, bodyEl, barEl, dirEl, copyBtn, settingsBtn;
     let sequence = 0;
     let visible = null;
     let anchorRect = null;
@@ -183,6 +193,8 @@
 
         card = el('div', 'card');
         card.setAttribute('role', 'status');
+        sourceEl = el('div', 'source');
+        sourceEl.hidden = true;
         bodyEl = el('div', 'body');
         barEl = el('div', 'bar');
         dirEl = el('span', 'dir');
@@ -190,7 +202,7 @@
         copyBtn = el('button');
         const closeBtn = el('button', 'close', '\u00d7');
         barEl.append(dirEl, settingsBtn, copyBtn, closeBtn);
-        card.append(bodyEl, barEl);
+        card.append(sourceEl, bodyEl, barEl);
         root.append(style, card);
 
         barEl.addEventListener('mousedown', (e) => e.preventDefault());
@@ -241,17 +253,25 @@
         card.classList.add('show');
     }
 
-    function renderLoading(label) {
+    function showSource(text) {
+        sourceEl.textContent = text;
+        sourceEl.hidden = !text;
+        sourceEl.scrollTop = 0;
+    }
+
+    function renderLoading(label, source = '') {
         const dots = el('span', 'dots');
         dots.setAttribute('aria-label', label);
         dots.append(el('i'), el('i'), el('i'));
+        showSource(source);
         bodyEl.className = 'body';
         bodyEl.replaceChildren(dots);
         barEl.hidden = true;
         reveal();
     }
 
-    function renderResult(result) {
+    function renderResult(result, source = '') {
+        showSource(source);
         bodyEl.className = 'body';
         bodyEl.textContent = result.translation;
         bodyEl.scrollTop = 0;
@@ -262,7 +282,8 @@
         reveal();
     }
 
-    function renderError(result) {
+    function renderError(result, source = '') {
+        showSource(source);
         bodyEl.className = 'body error';
         bodyEl.textContent = result.error || 'Error';
         dirEl.textContent = '';
@@ -317,13 +338,14 @@
             if (id === sequence) renderLoading(image ? strings.recognizing : strings.translating);
         }, 200);
 
+        let ocrText = '';
         if (image) {
             const source = await image();
             if (id !== sequence) return;
             const recognized = source && await send({ type: 'ocr:recognize', source });
             if (id !== sequence) return;
             holdingImage = false;
-            if (usable(recognized?.text)) text = recognized.text;
+            if (usable(recognized?.text)) text = ocrText = recognized.text;
             if (!usable(text)) {
                 const error = recognized?.code === 'unsupported' ? strings.ocrUnsupported
                     : recognized?.code === 'unavailable' ? strings.ocrUnavailable
@@ -335,6 +357,10 @@
                 return;
             }
             visible.text = text;
+            if (ocrText) {
+                clearTimeout(loadingTimer);
+                renderLoading(strings.translating, ocrText);
+            }
         }
 
         const result = await send({
@@ -342,13 +368,17 @@
             text,
             trigger,
             force,
+            ocr: Boolean(ocrText),
             url: location.origin + location.pathname
         });
         if (id !== sequence) return;
         clearTimeout(loadingTimer);
-        if (!result || result.skipped) hide();
-        else if (result.ok) renderResult(result);
-        else renderError(result);
+        if (!result) hide();
+        else if (result.skipped) {
+            if (ocrText) renderResult({ translation: ocrText, toLabel: result.fromLabel || '' });
+            else hide();
+        } else if (result.ok) renderResult(result, ocrText);
+        else renderError(result, ocrText);
     }
 
     function usable(text) {

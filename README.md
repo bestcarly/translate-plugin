@@ -2,7 +2,7 @@
   <img src="assets/icon-128.png" width="88" alt="Translate-AI icon" />
   <h1>Translate-AI</h1>
   <p><strong>Open-source, privacy-conscious AI translation for your browser</strong></p>
-  <p>Bring your own OpenAI-compatible API or local Ollama instance. Translate selections and hovered text, keep a local history, bookmark pages, and inspect cookies.</p>
+  <p>Bring your own OpenAI-compatible API or local Ollama instance. Translate selections, hovered text, and image text; keep a local history, bookmark pages, inspect cookies, and take your data with you.</p>
 
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-green" alt="MIT License" /></a>
   <img src="https://img.shields.io/badge/manifest-v3-blue" alt="Manifest V3" />
@@ -30,20 +30,34 @@
 
 - **Bring your own model**: use any OpenAI-compatible API or a local Ollama server. No API key is bundled and no relay server is involved.
 - **Local-first**: history, bookmarks, thumbnails, and API keys stay in browser-local storage. No telemetry, ads, or analytics.
+- **Yours to keep**: export and import settings, history, and bookmarks in one file, across browsers and profiles.
 - **Easy to audit**: plain HTML/CSS/JavaScript and an optional Swift helper for macOS OCR. No remote code.
-- **Built for daily browsing**: selection, hover, context-menu, and standalone translation are integrated with history, bookmarks, and cookie inspection.
+- **Built for daily browsing**: selection, hover, image, context-menu, and standalone translation are integrated with history, bookmarks, and cookie inspection.
 - **Multilingual UI**: nine interface languages, seventeen preset target languages, custom target languages, and light/dark themes.
 
 ## Features
 
+### Translation
+
 - Translate selected text in place, or translate paragraphs on hover with an optional modifier key.
-- On macOS 13+, the optional local helper recognizes image text using Apple's Vision framework. It can automatically detect English, Simplified Chinese, Traditional Chinese and Japanese, or use a language you select. OCR is off by default; choose a hover modifier key to run it only when requested.
 - Use the context menu when selection translation is more convenient; restricted pages fall back to the standalone translator.
-- Skip text already written in the target language and avoid editable fields; hover translation also skips code blocks.
-- Reuse matching local history entries instead of repeating identical model requests.
 - Stream translations in the standalone translator, stop generation at any time, and use `Ctrl/⌘ + Enter` to translate.
+- Skip text already written in the target language and avoid editable fields; hover translation also skips code blocks.
+- Rare-language misdetection is guarded against, so short English snippets are not labelled as Hmong or other fringe languages.
+- Reuse matching local history entries instead of repeating identical model requests.
+
+### Image OCR (macOS 13+, optional)
+
+- Hover an image, canvas, video poster, SVG, or background image to read its text with Apple Vision. Everything is processed on your device by a separately installed helper; nothing is uploaded.
+- The recognized text appears in the card together with its translation, and stays visible on its own when it needs no translation, so you can copy either one.
+- English, Simplified Chinese, Traditional Chinese, and Japanese are auto-detected, or picked manually; a manually picked language is trusted as the translation source.
+- OCR is off by default and works in Chromium browsers with a one-line install command: Chrome, Edge, Brave, SunBrowser (AdsPower), Chromium, Vivaldi, Opera, Arc, or any browser's custom user data directory.
+
+### Organization
+
 - Keep searchable translation history locally, capped at 1000 entries and configurable in settings.
 - Bookmark pages from the popup or context menu, capture thumbnails, and generate tags and sentiment with your configured model.
+- Export settings, history, and bookmarks into one file and import them into another browser, profile, or device.
 - Inspect first-party and third-party cookies in the browser side panel. The `cookies` permission is optional and requested only when needed.
 - Customize interface language, target language, theme, and translation-card colors/opacity.
 
@@ -52,7 +66,7 @@
 Requirements:
 
 - Chrome 123 or later.
-- Other Chromium 123+ browsers such as Edge usually work, but Chrome is the primary tested browser.
+- Other Chromium 123+ browsers work as well, including Edge, Brave, Vivaldi, Opera, Arc, and AdsPower's SunBrowser, but Chrome is the primary tested browser.
 - An OpenAI-compatible API or a local Ollama installation.
 
 From source:
@@ -75,17 +89,44 @@ Building from source requires Node.js 22+. If you downloaded a packaged extensio
 ### Optional macOS OCR helper
 
 1. On macOS 13 or later, install Apple's Command Line Tools if needed: `xcode-select --install`.
-2. In **Settings → Page translation**, copy the **Extension ID** under **macOS OCR helper**.
-3. From the extension's source directory, install the helper. Replace `YOUR_EXTENSION_ID` with the copied ID:
+2. In **Settings → Page translation → Install the helper**, choose your browser, click **Copy command**, and paste it into Terminal. The command carries the installer and your extension ID, so it works from any folder and needs no download. Then skip to step 4.
+3. Alternatively, run the installer from the extension's source directory. Replace `YOUR_EXTENSION_ID` with the **Extension ID** shown under **macOS OCR helper**:
 
    ```sh
    sh native/macos/install.sh YOUR_EXTENSION_ID chrome
    ```
 
-   Use `chromium`, `edge`, or `brave` instead for those browsers. No administrator access is required.
-4. Click **Check helper** in the extension settings and enable **Image OCR on hover**. If you reload the extension from a different folder and its ID changes, run the installer again with the new ID.
+   Use `chromium`, `edge`, `brave`, `vivaldi`, `opera`, or `arc` instead for those browsers. No administrator access is required.
+
+   For AdsPower's SunBrowser, use `sunbrowser`. Each AdsPower profile has its own user data directory, so the installer registers the helper in every profile it finds; run it again after creating a new profile, and restart profiles that were open.
+
+   For any other Chromium-based browser, pass its user data directory instead of a name. It is the parent folder of the **Profile Path** shown at `chrome://version`:
+
+   ```sh
+   sh native/macos/install.sh YOUR_EXTENSION_ID "/path/to/User Data"
+   ```
+4. Click **Check helper** in the extension settings and enable **Image OCR on hover**. The first recognition on a machine can take up to a minute while the system loads the Vision runtime; later recognitions are fast. If you reload the extension from a different folder and its ID changes, run the installer again with the new ID.
 
 To remove the helper, run `sh native/macos/install.sh --uninstall chrome` (or substitute your browser). Normal text translation does not need the helper and remains available on other platforms.
+
+## Data retention and backup
+
+Everything Translate-AI saves belongs to one browser profile and one extension ID.
+
+| Data | Stored in | Follows your browser account |
+| --- | --- | --- |
+| General settings | `chrome.storage.sync` | Only between installs that share the same extension ID, which unpacked installs normally do not |
+| API key | `chrome.storage.local` | Never |
+| Translation history (up to 1000 entries) | `chrome.storage.local` | Never |
+| Bookmarks and thumbnails (up to 100) | `chrome.storage.local` | Never |
+
+- **Kept**: restarting the browser, reloading the extension, and updating it in place (rebuilding into the same `dist/` folder, then clicking reload). Settings from version 1.x are migrated automatically in that case.
+- **Lost**: removing the extension, which makes the browser delete its data; and loading the extension from a different folder, because an unpacked extension's ID is derived from its folder path, so the new copy starts empty. Earlier versions were loaded from the repository root and current builds are loaded from `dist/`, so that switch counts as a different folder.
+- **Other browsers, profiles and devices** never share data automatically.
+
+To move or protect your data, use **Settings → Data & backup**. **Export** downloads settings, history and bookmarks as one JSON file; the API key is included only if you opt in, as plain text. **Import** replaces settings and merges history and bookmarks, and works across browsers and profiles.
+
+When replacing an old copy with a new one in another folder, export from the old copy *before* removing it, then import into the new one. If the old copy is still listed on the extensions page, its data is still there: update or reload it, export, and then remove it.
 
 ## Model configuration
 

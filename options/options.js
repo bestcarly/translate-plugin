@@ -4,8 +4,11 @@ import { t, uiLocale, UI_LANGUAGES } from '../shared/i18n.js';
 import { translate, listModels, LLMError } from '../shared/llm.js';
 import { describeError } from '../shared/errors.js';
 import { promptName } from '../shared/languages.js';
-import { $, h, toast, bindLanguagePicker, displayLanguage } from '../shared/dom.js';
-import { ocrHostStatus, ocrLanguage, OCR_LANGUAGES } from '../ocr/service.js';
+import { $, h, toast, copyText, bindLanguagePicker, displayLanguage } from '../shared/dom.js';
+import {
+    ocrHostStatus, ocrLanguage, ocrInstallCommand, detectOcrBrowser, OCR_LANGUAGES, OCR_BROWSERS
+} from '../ocr/service.js';
+import { exportData, importData, BACKUP_FORMAT, MAX_BACKUP_BYTES } from '../shared/backup.js';
 
 const settings = await boot({ page: 'options', titleKey: 'nav_settings' });
 const isMac = /mac/i.test(navigator.userAgentData?.platform || navigator.platform);
@@ -194,6 +197,32 @@ async function checkOcrHost() {
     button.disabled = false;
 }
 
+async function bindOcrInstall() {
+    if (!isMac) return;
+    const files = ['install.sh', 'ocr.swift'].map(async (name) => {
+        const response = await fetch(chrome.runtime.getURL(`native/macos/${name}`));
+        if (!response.ok) throw new Error(name);
+        return response.text();
+    });
+    let installer, source;
+    try {
+        [installer, source] = await Promise.all(files);
+    } catch {
+        return;
+    }
+    const browser = $('#ocrBrowser');
+    browser.append(...Object.entries(OCR_BROWSERS).map(([value, label]) => new Option(label, value)));
+    browser.value = detectOcrBrowser(navigator.userAgentData?.brands);
+    const update = async () => {
+        $('#ocrCommand').value = await ocrInstallCommand({ id: chrome.runtime.id, browser: browser.value, installer, source });
+    };
+    browser.addEventListener('change', update);
+    $('#ocrCommand').addEventListener('focus', ({ target }) => target.select());
+    $('#ocrCopy').addEventListener('click', () => copyText($('#ocrCommand').value));
+    await update();
+    $('#ocrInstall').hidden = false;
+}
+
 fillSelects();
 bindControls();
 refresh();
@@ -202,6 +231,7 @@ watchSections();
 $('#version').textContent = `v${chrome.runtime.getManifest().version}`;
 $('#ocrExtensionId').textContent = chrome.runtime.id;
 $('#ocrCheck').addEventListener('click', checkOcrHost);
+bindOcrInstall();
 if (settings.hoverOcrEnabled) checkOcrHost();
 
 $('#toggleKey').addEventListener('click', () => {
@@ -222,6 +252,38 @@ for (const radio of document.querySelectorAll('input[name="provider"]')) {
 if (settings.provider === 'ollama') fetchModels('ollamaModels', { silent: true });
 
 $('#testBtn').addEventListener('click', testConnection);
+
+$('#exportBtn').addEventListener('click', async () => {
+    await flush();
+    const data = await exportData({ includeApiKey: $('#backupKey').checked });
+    const url = URL.createObjectURL(new Blob([JSON.stringify(data)], { type: 'application/json' }));
+    h('a', { href: url, download: `translate-ai-backup-${data.exportedAt.slice(0, 10)}.json` }).click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+});
+
+$('#importBtn').addEventListener('click', () => $('#importFile').click());
+$('#importFile').addEventListener('change', async ({ target }) => {
+    const [file] = target.files;
+    target.value = '';
+    if (!file) return;
+    let data;
+    try {
+        if (file.size > MAX_BACKUP_BYTES) throw new Error('too large');
+        data = JSON.parse(await file.text());
+        if (data?.format !== BACKUP_FORMAT) throw new Error('unknown format');
+    } catch {
+        toast(t('backup_invalid'), 'error');
+        return;
+    }
+    try {
+        await flush();
+        const { history, bookmarks } = await importData(data);
+        toast(t('backup_imported', history, bookmarks));
+        setTimeout(() => location.reload(), 1500);
+    } catch (error) {
+        toast(t('err_generic', error.message), 'error');
+    }
+});
 
 $('#resetBtn').addEventListener('click', async () => {
     if (!confirm(t('reset_confirm'))) return;

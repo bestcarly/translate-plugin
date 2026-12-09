@@ -27,6 +27,26 @@ export function addBookmark({ title, url, thumbnail = null }) {
     });
 }
 
+export function mergeBookmarks(imported) {
+    return serial(async () => {
+        const bookmarks = await listBookmarks();
+        const known = new Set(bookmarks.map((b) => b.url));
+        const thumbnails = {};
+        let added = 0;
+        for (const { thumbnail, ...bookmark } of imported) {
+            if (known.has(bookmark.url) || bookmarks.length >= MAX_BOOKMARKS) continue;
+            known.add(bookmark.url);
+            bookmark.thumbnailId = thumbnail ? `thumbnail_${Date.now()}_${added}` : null;
+            if (thumbnail) thumbnails[bookmark.thumbnailId] = thumbnail;
+            bookmarks.push(bookmark);
+            added++;
+        }
+        bookmarks.sort((a, b) => String(b.date).localeCompare(String(a.date)));
+        await chrome.storage.local.set({ ...thumbnails, [KEY]: bookmarks });
+        return added;
+    });
+}
+
 export function updateBookmark(url, patch) {
     return serial(async () => {
         const bookmarks = await listBookmarks();

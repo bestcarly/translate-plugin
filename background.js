@@ -5,7 +5,7 @@ import { describeError } from './shared/errors.js';
 import { detectLanguage, sameLanguage, languageLabel, promptName } from './shared/languages.js';
 import { addHistory, findCached } from './shared/history.js';
 import { addBookmark, updateBookmark } from './shared/bookmarks.js';
-import { recognizeImage } from './ocr/service.js';
+import { recognizeImage, ocrSourceLanguage } from './ocr/service.js';
 
 const MENU_TRANSLATE = 'translate-selection';
 const MENU_BOOKMARK = 'bookmark-page';
@@ -62,10 +62,12 @@ async function handleTranslate(request) {
 
     const settings = await getSettings();
     const to = settings.pageTargetLanguage;
-    const detected = await detectLanguage(text);
-    if (!request.force && sameLanguage(detected, to)) return { ok: true, skipped: true };
-
+    const detected = (request.ocr && ocrSourceLanguage(settings.hoverOcrLanguage)) || await detectLanguage(text);
     const locale = uiLocale();
+    if (!request.force && sameLanguage(detected, to)) {
+        return { ok: true, skipped: true, fromLabel: languageLabel(detected, locale) };
+    }
+
     const result = {
         ok: true,
         from: detected,

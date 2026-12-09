@@ -13,7 +13,7 @@ class Element {
         this.childNodes = [];
         this.dataset = {};
         this.style = { removeProperty() {} };
-        this.classList = { remove() {} };
+        this.classList = { add() {}, remove() {} };
         this.isConnected = true;
     }
     matches(selector) { return selector.split(', ').includes(this.tag); }
@@ -30,6 +30,7 @@ class Element {
     }
     addEventListener() {}
     append() {}
+    replaceChildren() {}
 }
 
 class ImageElement extends Element {
@@ -62,8 +63,9 @@ class SvgRoot extends SvgElement {
     cloneNode() { return new SvgRoot(); }
 }
 
-async function fixture(settings = {}, imageType = 'image/png', rasterData) {
+async function fixture(settings = {}, imageType = 'image/png', rasterData, translation) {
     const events = new Map();
+    const created = [];
     const requests = [];
     const fetches = [];
     const timers = new Map();
@@ -73,7 +75,7 @@ async function fixture(settings = {}, imageType = 'image/png', rasterData) {
         documentElement: new Element('html'),
         createElement: (tag) => tag === 'canvas' && rasterData
             ? { getContext: () => ({ drawImage() {} }), toDataURL: () => rasterData }
-            : new Element(tag),
+            : created[created.push(new Element(tag)) - 1],
         addEventListener: (type, callback) => events.set(type, callback)
     };
     runInNewContext(script, {
@@ -115,6 +117,7 @@ async function fixture(settings = {}, imageType = 'image/png', rasterData) {
                 async sendMessage(message) {
                     requests.push(message);
                     if (message.type === 'ocr:recognize') return { text: 'Recognized text' };
+                    if (message.type === 'translate') return translation;
                 }
             },
             storage: {
@@ -128,6 +131,7 @@ async function fixture(settings = {}, imageType = 'image/png', rasterData) {
     return {
         requests,
         fetches,
+        part: (name) => created.find((node) => node.className === name),
         ShadowRoot,
         move(element, isTrusted = true) {
             events.get('mousemove')({ isTrusted, clientX: 40, clientY: 40, composedPath: () => [element] });
@@ -267,6 +271,31 @@ test('a background-image tile reaches OCR rather than translating a sibling capt
     await f.trigger(2000);
     assert.deepEqual(ocr(f), ['data:image/png;base64,Yg==']);
     assert.deepEqual(translated(f), ['Recognized text']);
+});
+
+test('the card shows recognized image text beside its translation, or alone when no translation is needed', async () => {
+    const tile = () => Object.assign(new Element('div'), { backgroundImage: 'url("data:image/png;base64,Yg==")' });
+    let f = await fixture({ hoverOcrEnabled: true }, 'image/png', undefined,
+        { ok: true, translation: '识别的文字', fromLabel: 'English', toLabel: '中文' });
+    f.move(tile());
+    await f.trigger(2000);
+    assert.equal(f.requests.at(-1).ocr, true);
+    assert.equal(f.part('source').textContent, 'Recognized text');
+    assert.equal(f.part('source').hidden, false);
+    assert.equal(f.part('body').textContent, '识别的文字');
+
+    f = await fixture({ hoverOcrEnabled: true }, 'image/png', undefined, { ok: true, skipped: true, fromLabel: 'English' });
+    f.move(tile());
+    await f.trigger(2000);
+    assert.equal(f.part('source').hidden, true);
+    assert.equal(f.part('body').textContent, 'Recognized text');
+    assert.equal(f.part('dir').textContent, 'English');
+
+    f = await fixture({}, 'image/png', undefined, { ok: true, translation: '文本', toLabel: '中文' });
+    f.move(Object.assign(new Element('p'), { innerText: 'Plain text' }));
+    await f.trigger(2000);
+    assert.equal(f.requests.at(-1).ocr, false);
+    assert.equal(f.part('source').hidden, true);
 });
 
 test('a small background icon still allows translation of its button text', async () => {

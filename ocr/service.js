@@ -11,6 +11,33 @@ export function ocrLanguage(value) {
     return Object.hasOwn(OCR_LANGUAGES, language) ? language : 'auto';
 }
 
+export function ocrSourceLanguage(value) {
+    return { en: 'en', 'zh-Hans': 'zh-CN', 'zh-Hant': 'zh-TW', ja: 'ja' }[ocrLanguage(value)] || null;
+}
+
+export const OCR_BROWSERS = Object.freeze({
+    chrome: 'Google Chrome', edge: 'Microsoft Edge', brave: 'Brave', sunbrowser: 'SunBrowser (AdsPower)',
+    chromium: 'Chromium', vivaldi: 'Vivaldi', opera: 'Opera', arc: 'Arc'
+});
+
+export function detectOcrBrowser(brands = []) {
+    const names = brands.map(({ brand }) => brand).join(' ');
+    return Object.keys(OCR_BROWSERS).find((id) => id !== 'chrome' && id !== 'chromium' && new RegExp(id, 'i').test(names))
+        || (/Google Chrome/.test(names) ? 'chrome' : /Chromium/.test(names) ? 'chromium' : 'chrome');
+}
+
+async function packed(text) {
+    const stream = new Blob([text]).stream().pipeThrough(new CompressionStream('gzip'));
+    return btoa(String.fromCharCode(...new Uint8Array(await new Response(stream).arrayBuffer())));
+}
+
+export async function ocrInstallCommand({ id, browser, installer, source }) {
+    if (!/^[a-p]{32}$/.test(id) || !Object.hasOwn(OCR_BROWSERS, browser)) return '';
+    const unpack = (data, name) => `echo ${data} | base64 --decode | gunzip > "$d/${name}"`;
+    return `d=$(mktemp -d) && ${unpack(await packed(installer), 'install.sh')} && ${unpack(await packed(source), 'ocr.swift')}`
+        + ` && sh "$d/install.sh" ${id} ${browser}; rm -rf "$d"`;
+}
+
 export function validImageSource(source) {
     return typeof source === 'string' && source.length <= MAX_IMAGE_BYTES
         && /^data:image\/(?:png|jpe?g|webp|gif|bmp|tiff|avif|hei[cf]|x-icon|vnd\.microsoft\.icon);base64,[A-Za-z0-9+/]+={0,2}$/i.test(source);

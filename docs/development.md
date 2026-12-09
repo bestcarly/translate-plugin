@@ -15,6 +15,7 @@ Translate-AI is a Manifest V3 browser extension written in plain HTML, CSS, and 
 - Model calls support OpenAI-compatible chat completions and Ollama, including streaming responses where available.
 - API keys are stored in `chrome.storage.local`. General settings are stored in `chrome.storage.sync`.
 - Version 1.x settings are migrated automatically when the extension starts after an upgrade.
+- All stored data is scoped to the extension ID. The manifest has no fixed `key`, so an unpacked copy loaded from another folder gets a new ID and empty storage; `shared/backup.js` provides the export/import path between IDs, profiles, and browsers. See [Data retention and backup](../README.md#data-retention-and-backup).
 
 The project has no npm dependencies, framework, telemetry, or remote code. The build copies extension runtime files into `dist/`.
 
@@ -34,6 +35,7 @@ translate-plugin/
 │   ├── languages.js          # Language list, labels, and detection helpers
 │   ├── history.js            # Translation history persistence and cache lookup
 │   ├── bookmarks.js          # Bookmark and thumbnail persistence
+│   ├── backup.js             # Export/import of settings, history, and bookmarks
 │   ├── i18n.js               # UI language selection and message lookup
 │   ├── errors.js             # Error classification and user-facing descriptions
 │   ├── boot.js               # Extension-page startup, theme, language, and navigation
@@ -118,4 +120,4 @@ Before opening a pull request:
 
 A distributable zip should contain the contents of the generated `dist/` directory with `manifest.json` at the zip root. Do not include source-only development files or `node_modules/`.
 
-The macOS helper is installed separately from source; see the [installation instructions](../README.md#optional-macos-ocr-helper). The installer allowlists the extension ID shown in Settings instead of using a fixed extension key. Test the helper with **Check helper** and hover a text image after opting in to OCR.
+The build copies `native/` into the package so the settings page can turn `install.sh` and `ocr.swift` into a self-contained install command. The macOS helper is otherwise installed separately from source; see the [installation instructions](../README.md#optional-macos-ocr-helper). The installer allowlists the extension ID shown in Settings instead of using a fixed extension key. Chromium looks for native hosts in `NativeMessagingHosts/` inside the active user data directory, so browsers that keep one directory per profile (such as AdsPower's SunBrowser) need the manifest in each of them. Test the helper with **Check helper** and hover a text image after opting in to OCR.

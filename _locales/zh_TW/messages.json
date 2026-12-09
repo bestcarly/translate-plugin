@@ -218,6 +218,15 @@
   "ocr_extension_id": {
     "message": "擴充功能 ID："
   },
+  "ocr_install": {
+    "message": "安裝助手"
+  },
+  "ocr_install_copy": {
+    "message": "複製指令"
+  },
+  "ocr_install_help": {
+    "message": "選擇瀏覽器，複製指令並貼到「終端機」執行。指令已包含安裝腳本和此擴充功能的 ID，無需另外下載。"
+  },
   "ocr_host_ready": {
     "message": "已連線到助手。"
   },
@@ -325,6 +334,51 @@
   },
   "opt_history_help": {
     "message": "紀錄僅儲存在本機，重複的文字可以直接取得結果。"
+  },
+  "section_data": {
+    "message": "資料與備份"
+  },
+  "section_data_desc": {
+    "message": "設定、API Key、翻譯記錄和收藏都儲存在目前的瀏覽器設定檔中，並歸屬於此擴充功能 ID，不會上傳到任何伺服器。"
+  },
+  "data_rule_keep": {
+    "message": "會保留：重新啟動瀏覽器、重新載入擴充功能，或在同一個資料夾內更新擴充功能。"
+  },
+  "data_rule_lose": {
+    "message": "會遺失：移除擴充功能，或從另一個資料夾載入擴充功能。此時未封裝的擴充功能會取得新的 ID，資料從空白開始。"
+  },
+  "data_rule_cross": {
+    "message": "其他瀏覽器、設定檔和裝置不會共用記錄、收藏和 API Key。請在這裡匯出備份，再到那邊匯入。"
+  },
+  "backup_include_key": {
+    "message": "包含 API Key"
+  },
+  "backup_include_key_help": {
+    "message": "預設關閉。備份檔會以明文儲存 Key。"
+  },
+  "backup_export": {
+    "message": "匯出備份"
+  },
+  "backup_export_help": {
+    "message": "將設定、翻譯記錄和收藏下載為一個 JSON 檔案。"
+  },
+  "backup_export_action": {
+    "message": "匯出"
+  },
+  "backup_import": {
+    "message": "匯入備份"
+  },
+  "backup_import_help": {
+    "message": "設定會被覆寫，翻譯記錄和收藏會與現有資料合併。"
+  },
+  "backup_import_action": {
+    "message": "匯入"
+  },
+  "backup_imported": {
+    "message": "已匯入 $1 筆翻譯記錄和 $2 個收藏。"
+  },
+  "backup_invalid": {
+    "message": "此檔案不是 Translate-AI 備份。"
   },
   "section_about": {
     "message": "關於"

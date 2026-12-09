@@ -44,6 +44,20 @@ export function addHistory({ original, translation, from = 'auto', to, source = 
     });
 }
 
+export function mergeHistory(imported) {
+    return serial(async () => {
+        const merged = new Map();
+        const incoming = imported.map(normalizeEntry).filter((e) => e.original && e.translation && e.to);
+        for (const entry of [...await listHistory(), ...incoming]) {
+            const key = `${entry.to}\n${entry.original}`;
+            if (!(merged.get(key)?.timestamp >= entry.timestamp)) merged.set(key, entry);
+        }
+        const entries = [...merged.values()].sort((a, b) => b.timestamp - a.timestamp).slice(0, MAX_ENTRIES);
+        await chrome.storage.local.set({ [KEY]: entries });
+        return incoming.length;
+    });
+}
+
 export function removeHistory(id) {
     return serial(async () => {
         const entries = await listHistory();

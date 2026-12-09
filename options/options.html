@@ -16,6 +16,7 @@
             <a href="#translator" data-i18n="nav_translator"></a>
             <a href="#appearance" data-i18n="section_appearance"></a>
             <a href="#general" data-i18n="section_general"></a>
+            <a href="#data" data-i18n="section_data"></a>
             <a href="#about" data-i18n="section_about"></a>
         </nav>
 
@@ -159,6 +160,15 @@
                         </span>
                         <button type="button" class="btn" id="ocrCheck" data-i18n="ocr_check"></button>
                     </div>
+                    <div class="field" id="ocrInstall" hidden>
+                        <label for="ocrBrowser" data-i18n="ocr_install"></label>
+                        <div class="inline">
+                            <select class="select" id="ocrBrowser"></select>
+                            <input class="input" id="ocrCommand" readonly spellcheck="false">
+                            <button type="button" class="btn" id="ocrCopy" data-i18n="ocr_install_copy"></button>
+                        </div>
+                        <span class="help" data-i18n="ocr_install_help"></span>
+                    </div>
                 </div>
             </section>
 
@@ -249,6 +259,39 @@
                     </span>
                     <input type="checkbox" class="switch" data-setting="historyEnabled">
                 </label>
+            </section>
+
+            <section id="data">
+                <h2 data-i18n="section_data"></h2>
+                <p class="desc" data-i18n="section_data_desc"></p>
+                <ul class="rules">
+                    <li data-i18n="data_rule_keep"></li>
+                    <li data-i18n="data_rule_lose"></li>
+                    <li data-i18n="data_rule_cross"></li>
+                </ul>
+
+                <label class="row">
+                    <span class="label">
+                        <b data-i18n="backup_include_key"></b>
+                        <small data-i18n="backup_include_key_help"></small>
+                    </span>
+                    <input type="checkbox" class="switch" id="backupKey">
+                </label>
+                <div class="row">
+                    <span class="label">
+                        <b data-i18n="backup_export"></b>
+                        <small data-i18n="backup_export_help"></small>
+                    </span>
+                    <button class="btn" id="exportBtn" type="button" data-i18n="backup_export_action"></button>
+                </div>
+                <div class="row">
+                    <span class="label">
+                        <b data-i18n="backup_import"></b>
+                        <small data-i18n="backup_import_help"></small>
+                    </span>
+                    <button class="btn" id="importBtn" type="button" data-i18n="backup_import_action"></button>
+                    <input type="file" id="importFile" accept="application/json,.json" hidden>
+                </div>
             </section>
 
             <section id="about">

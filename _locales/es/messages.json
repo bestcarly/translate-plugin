@@ -218,6 +218,15 @@
   "ocr_extension_id": {
     "message": "ID de la extensión:"
   },
+  "ocr_install": {
+    "message": "Instalar el asistente"
+  },
+  "ocr_install_copy": {
+    "message": "Copiar comando"
+  },
+  "ocr_install_help": {
+    "message": "Elige tu navegador, copia el comando y pégalo en Terminal. Ya incluye el instalador y el ID de esta extensión, así que no hay que descargar nada más."
+  },
   "ocr_host_ready": {
     "message": "Asistente conectado."
   },
@@ -325,6 +334,51 @@
   },
   "opt_history_help": {
     "message": "El historial se queda en este dispositivo y permite responder al instante al texto repetido."
+  },
+  "section_data": {
+    "message": "Datos y copia de seguridad"
+  },
+  "section_data_desc": {
+    "message": "Los ajustes, la clave de API, el historial y los marcadores se guardan en este perfil del navegador, bajo el ID de esta extensión. No se sube nada."
+  },
+  "data_rule_keep": {
+    "message": "Se conserva: al reiniciar el navegador, recargar la extensión o actualizarla en la misma carpeta."
+  },
+  "data_rule_lose": {
+    "message": "Se pierde: al quitar la extensión o cargarla desde otra carpeta. Una extensión sin empaquetar recibe entonces un ID nuevo y empieza vacía."
+  },
+  "data_rule_cross": {
+    "message": "Otros navegadores, perfiles y dispositivos no comparten el historial, los marcadores ni la clave de API. Exporta una copia aquí e impórtala allí."
+  },
+  "backup_include_key": {
+    "message": "Incluir la clave de API"
+  },
+  "backup_include_key_help": {
+    "message": "Desactivado por defecto. El archivo de copia guarda la clave en texto sin cifrar."
+  },
+  "backup_export": {
+    "message": "Exportar copia"
+  },
+  "backup_export_help": {
+    "message": "Descarga los ajustes, el historial y los marcadores en un único archivo JSON."
+  },
+  "backup_export_action": {
+    "message": "Exportar"
+  },
+  "backup_import": {
+    "message": "Importar copia"
+  },
+  "backup_import_help": {
+    "message": "Los ajustes se reemplazan. El historial y los marcadores se combinan con los datos existentes."
+  },
+  "backup_import_action": {
+    "message": "Importar"
+  },
+  "backup_imported": {
+    "message": "Se importaron $1 entradas del historial y $2 marcadores."
+  },
+  "backup_invalid": {
+    "message": "Este archivo no es una copia de seguridad de Translate-AI."
   },
   "section_about": {
     "message": "Acerca de"

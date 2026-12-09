@@ -1,6 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { ocrHostStatus, ocrLanguage, recognizeImage, validImageSource } from '../ocr/service.js';
+import { execFileSync } from 'node:child_process';
+import { readFile } from 'node:fs/promises';
+import { ocrInstallCommand, detectOcrBrowser, ocrHostStatus, ocrLanguage, ocrSourceLanguage, recognizeImage, validImageSource } from '../ocr/service.js';
 
 function installRuntime(os, sendNativeMessage) {
     globalThis.chrome = { runtime: { getPlatformInfo: async () => ({ os }), sendNativeMessage } };
@@ -19,6 +21,9 @@ test('native OCR validates raster data, normalizes language and caches recogniti
     assert.equal(ocrLanguage('jpn'), 'ja');
     assert.equal(ocrLanguage('zh-Hant'), 'zh-Hant');
     assert.equal(ocrLanguage('invalid'), 'auto');
+    assert.equal(ocrSourceLanguage('zh-Hans'), 'zh-CN');
+    assert.equal(ocrSourceLanguage('eng'), 'en');
+    assert.equal(ocrSourceLanguage('auto'), null);
     assert.equal(await recognizeImage('https://example.test/image.png', 'auto'), null);
     assert.equal((await recognizeImage(source, 'chi_sim')).text, 'Recognized image');
     assert.deepEqual(await recognizeImage(source, 'zh-Hans'), { text: 'Recognized image' });
@@ -50,4 +55,21 @@ test('native OCR reports recognition errors and retries the same image', async (
     }
     installRuntime('mac', async () => ({ ok: true, text: 'x'.repeat(2001) }));
     assert.equal((await recognizeImage(source, 'auto')).text.length, 2000);
+});
+
+test('the settings page offers a self-contained helper install command for the current browser', async () => {
+    const id = 'abcdefghijklmnopabcdefghijklmnop';
+    const [installer, source] = await Promise.all(['install.sh', 'ocr.swift']
+        .map((name) => readFile(new URL(`../native/macos/${name}`, import.meta.url), 'utf8')));
+    const command = await ocrInstallCommand({ id, browser: 'sunbrowser', installer, source });
+    assert.match(command, new RegExp(`sh "\\$d/install\\.sh" ${id} sunbrowser; rm -rf "\\$d"$`));
+    assert.doesNotMatch(command, /\n/);
+    const unpacked = command.replace(/ && sh "\$d\/install\.sh".*$/, ' && cat "$d/install.sh" "$d/ocr.swift"; rm -rf "$d"');
+    assert.equal(execFileSync('sh', ['-c', unpacked], { encoding: 'utf8' }), installer + source);
+    assert.equal(await ocrInstallCommand({ id: 'x; rm -rf ~', browser: 'chrome', installer, source }), '');
+    assert.equal(await ocrInstallCommand({ id, browser: 'chrome; id', installer, source }), '');
+    assert.equal(detectOcrBrowser([{ brand: 'Chromium' }, { brand: 'Microsoft Edge' }]), 'edge');
+    assert.equal(detectOcrBrowser([{ brand: 'Chromium' }, { brand: 'Google Chrome' }]), 'chrome');
+    assert.equal(detectOcrBrowser([{ brand: 'Chromium' }, { brand: 'Not?A_Brand' }]), 'chromium');
+    assert.equal(detectOcrBrowser(), 'chrome');
 });

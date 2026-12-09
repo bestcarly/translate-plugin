@@ -28,6 +28,25 @@ test('uses the browser detector for Latin text', async () => {
     delete globalThis.chrome;
 });
 
+test('short text is never labelled as a rare language by the browser detector', async () => {
+    const reply = (isReliable, ...languages) => {
+        globalThis.chrome = { i18n: { detectLanguage: async () => ({ isReliable, languages }) } };
+    };
+    reply(true, { language: 'hmn', percentage: 100 });
+    assert.equal(await detectLanguage('Sign in to continue'), 'en');
+    assert.equal(await detectLanguage('Sign in — it’s free • 2024'), 'en');
+    assert.equal(await detectLanguage('Crème brûlée'), null);
+    reply(false, { language: 'hmn', percentage: 62 }, { language: 'fr', percentage: 38 });
+    assert.equal(await detectLanguage('Crème brûlée'), null);
+    reply(true, { language: 'hmn', percentage: 55 }, { language: 'fr', percentage: 45 });
+    assert.equal(await detectLanguage('Crème brûlée'), 'fr');
+    reply(true, { language: 'hmn', percentage: 99 });
+    assert.equal(await detectLanguage('Kuv nyob zoo thiab kuv xav kawm lus Hmoob txhua hnub. '.repeat(3)), 'hmn');
+    reply(false, { language: 'hmn', percentage: 99 });
+    assert.equal(await detectLanguage('Kuv nyob zoo thiab kuv xav kawm lus Hmoob txhua hnub. '.repeat(3)), 'en');
+    delete globalThis.chrome;
+});
+
 test('sameLanguage decides when page translation is skipped', () => {
     assert.equal(sameLanguage('zh', 'zh-CN'), true);
     assert.equal(sameLanguage('zh', 'zh-TW'), true);

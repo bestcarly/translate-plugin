@@ -46,6 +46,12 @@ const SCRIPTS = [
     ['hi', /[\u0900-\u097f]/g]
 ];
 
+const COMMON = new Set([
+    ...LANGUAGES.map((code) => code.split('-')[0]),
+    'nl', 'pl', 'sv', 'da', 'no', 'fi', 'cs', 'el', 'he', 'uk', 'ro', 'hu', 'ms', 'bg', 'fa'
+]);
+const RARE_MIN_LETTERS = 80;
+
 const displayNames = new Map();
 
 export function isPreset(value) {
@@ -96,16 +102,21 @@ export async function detectLanguage(text) {
     if (!sample) return null;
     const script = detectScript(sample);
     if (script && script !== 'ru' && script !== 'ar') return script;
+    const letters = sample.match(/\p{L}/gu) || [];
     const detect = globalThis.chrome?.i18n?.detectLanguage;
     if (detect) {
         try {
             const result = await chrome.i18n.detectLanguage(sample);
-            const top = result?.languages?.[0];
-            if (top && (result.isReliable || top.percentage >= 50)) return normalizeDetected(top.language);
+            const lengthy = result?.isReliable && letters.length >= RARE_MIN_LETTERS;
+            for (const { language, percentage } of result?.languages || []) {
+                const code = normalizeDetected(language);
+                if (!code || !(result.isReliable || percentage >= 50)) continue;
+                if (lengthy || COMMON.has(code.split('-')[0])) return code;
+            }
         } catch {}
     }
     if (script) return script;
-    return /^[\x20-\x7e\s]+$/.test(sample) && /[a-z]{2}/i.test(sample) ? 'en' : null;
+    return letters.every((letter) => /[a-z]/i.test(letter)) && /[a-z]{2}/i.test(sample) ? 'en' : null;
 }
 
 export function sameLanguage(detected, target) {

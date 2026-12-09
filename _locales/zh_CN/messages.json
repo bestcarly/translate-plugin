@@ -218,6 +218,15 @@
   "ocr_extension_id": {
     "message": "扩展程序 ID："
   },
+  "ocr_install": {
+    "message": "安装助手"
+  },
+  "ocr_install_copy": {
+    "message": "复制命令"
+  },
+  "ocr_install_help": {
+    "message": "选择浏览器，复制命令并粘贴到「终端」运行。命令已包含安装脚本和此扩展程序的 ID，无需另外下载。"
+  },
   "ocr_host_ready": {
     "message": "已连接助手。"
   },
@@ -325,6 +334,51 @@
   },
   "opt_history_help": {
     "message": "历史仅保存在本机，重复的文本可以直接返回结果。"
+  },
+  "section_data": {
+    "message": "数据与备份"
+  },
+  "section_data_desc": {
+    "message": "设置、API Key、翻译历史和收藏都保存在当前浏览器配置文件中，并归属于此扩展程序 ID，不会上传到任何服务器。"
+  },
+  "data_rule_keep": {
+    "message": "会保留：重启浏览器、重新加载扩展，或在同一文件夹内更新扩展。"
+  },
+  "data_rule_lose": {
+    "message": "会丢失：移除扩展，或从另一个文件夹加载扩展。此时已解压的扩展会获得新的 ID，数据从空白开始。"
+  },
+  "data_rule_cross": {
+    "message": "其他浏览器、配置文件和设备不会共享历史、收藏和 API Key。请在这里导出备份，再到那边导入。"
+  },
+  "backup_include_key": {
+    "message": "包含 API Key"
+  },
+  "backup_include_key_help": {
+    "message": "默认关闭。备份文件会以明文保存 Key。"
+  },
+  "backup_export": {
+    "message": "导出备份"
+  },
+  "backup_export_help": {
+    "message": "将设置、翻译历史和收藏下载为一个 JSON 文件。"
+  },
+  "backup_export_action": {
+    "message": "导出"
+  },
+  "backup_import": {
+    "message": "导入备份"
+  },
+  "backup_import_help": {
+    "message": "设置会被覆盖，翻译历史和收藏会与现有数据合并。"
+  },
+  "backup_import_action": {
+    "message": "导入"
+  },
+  "backup_imported": {
+    "message": "已导入 $1 条翻译历史和 $2 个收藏。"
+  },
+  "backup_invalid": {
+    "message": "此文件不是 Translate-AI 备份。"
   },
   "section_about": {
     "message": "关于"

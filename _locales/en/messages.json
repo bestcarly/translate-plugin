@@ -218,6 +218,15 @@
   "ocr_extension_id": {
     "message": "Extension ID:"
   },
+  "ocr_install": {
+    "message": "Install the helper"
+  },
+  "ocr_install_copy": {
+    "message": "Copy command"
+  },
+  "ocr_install_help": {
+    "message": "Choose your browser, copy the command, and paste it into Terminal. It already contains the installer and this extension's ID, so nothing else needs downloading."
+  },
   "ocr_host_ready": {
     "message": "Helper connected."
   },
@@ -325,6 +334,51 @@
   },
   "opt_history_help": {
     "message": "History stays on this device and lets repeated text be answered instantly."
+  },
+  "section_data": {
+    "message": "Data & backup"
+  },
+  "section_data_desc": {
+    "message": "Settings, your API key, translation history and bookmarks are stored inside this browser profile under this extension's ID. Nothing is uploaded."
+  },
+  "data_rule_keep": {
+    "message": "Kept: restarting the browser, reloading the extension, or updating it in the same folder."
+  },
+  "data_rule_lose": {
+    "message": "Lost: removing the extension, or loading it from a different folder. An unpacked extension then gets a new ID and starts empty."
+  },
+  "data_rule_cross": {
+    "message": "Other browsers, profiles and devices do not share history, bookmarks or the API key. Export a backup here and import it there."
+  },
+  "backup_include_key": {
+    "message": "Include API key"
+  },
+  "backup_include_key_help": {
+    "message": "Off by default. The backup file stores the key as plain text."
+  },
+  "backup_export": {
+    "message": "Export backup"
+  },
+  "backup_export_help": {
+    "message": "Download settings, history and bookmarks as one JSON file."
+  },
+  "backup_export_action": {
+    "message": "Export"
+  },
+  "backup_import": {
+    "message": "Import backup"
+  },
+  "backup_import_help": {
+    "message": "Settings are replaced. History and bookmarks are merged with what is already here."
+  },
+  "backup_import_action": {
+    "message": "Import"
+  },
+  "backup_imported": {
+    "message": "Imported $1 history entries and $2 bookmarks."
+  },
+  "backup_invalid": {
+    "message": "This file is not a Translate-AI backup."
   },
   "section_about": {
     "message": "About"

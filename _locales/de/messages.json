@@ -218,6 +218,15 @@
   "ocr_extension_id": {
     "message": "Erweiterungs-ID:"
   },
+  "ocr_install": {
+    "message": "Helfer installieren"
+  },
+  "ocr_install_copy": {
+    "message": "Befehl kopieren"
+  },
+  "ocr_install_help": {
+    "message": "Browser wählen, Befehl kopieren und im Terminal einfügen. Er enthält bereits das Installationsskript und die ID dieser Erweiterung, es muss nichts weiter heruntergeladen werden."
+  },
   "ocr_host_ready": {
     "message": "Hilfsanwendung verbunden."
   },
@@ -325,6 +334,51 @@
   },
   "opt_history_help": {
     "message": "Der Verlauf bleibt auf diesem Gerät, und bereits übersetzter Text wird sofort beantwortet."
+  },
+  "section_data": {
+    "message": "Daten und Sicherung"
+  },
+  "section_data_desc": {
+    "message": "Einstellungen, API-Schlüssel, Verlauf und Lesezeichen werden in diesem Browserprofil unter der ID dieser Erweiterung gespeichert. Nichts wird hochgeladen."
+  },
+  "data_rule_keep": {
+    "message": "Bleibt erhalten: Browser neu starten, Erweiterung neu laden oder im selben Ordner aktualisieren."
+  },
+  "data_rule_lose": {
+    "message": "Geht verloren: Erweiterung entfernen oder aus einem anderen Ordner laden. Eine entpackte Erweiterung erhält dann eine neue ID und beginnt leer."
+  },
+  "data_rule_cross": {
+    "message": "Andere Browser, Profile und Geräte teilen weder Verlauf noch Lesezeichen noch den API-Schlüssel. Exportieren Sie hier eine Sicherung und importieren Sie sie dort."
+  },
+  "backup_include_key": {
+    "message": "API-Schlüssel einschließen"
+  },
+  "backup_include_key_help": {
+    "message": "Standardmäßig aus. Die Sicherungsdatei enthält den Schlüssel im Klartext."
+  },
+  "backup_export": {
+    "message": "Sicherung exportieren"
+  },
+  "backup_export_help": {
+    "message": "Lädt Einstellungen, Verlauf und Lesezeichen als eine JSON-Datei herunter."
+  },
+  "backup_export_action": {
+    "message": "Exportieren"
+  },
+  "backup_import": {
+    "message": "Sicherung importieren"
+  },
+  "backup_import_help": {
+    "message": "Einstellungen werden ersetzt. Verlauf und Lesezeichen werden mit den vorhandenen Daten zusammengeführt."
+  },
+  "backup_import_action": {
+    "message": "Importieren"
+  },
+  "backup_imported": {
+    "message": "$1 Verlaufseinträge und $2 Lesezeichen importiert."
+  },
+  "backup_invalid": {
+    "message": "Diese Datei ist keine Translate-AI-Sicherung."
   },
   "section_about": {
     "message": "Über"
