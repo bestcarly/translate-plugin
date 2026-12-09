@@ -10,6 +10,7 @@ class Element {
     constructor(tag, attrs = {}) {
         this.tag = tag;
         this.attrs = attrs;
+        this.childNodes = [];
         this.dataset = {};
         this.style = { removeProperty() {} };
         this.classList = { remove() {} };
@@ -136,6 +137,18 @@ test('hover reads CSS-generated text without OCR', async () => {
     await f.trigger(2000);
     assert.deepEqual(translated(f), ['Generated text']);
     assert.deepEqual(ocr(f), []);
+});
+
+test('direct text in a layout container is readable without aggregating its descendants', async () => {
+    for (const tag of ['body', 'main', 'article', 'section', 'nav']) {
+        const f = await fixture();
+        const target = new Element(tag);
+        target.childNodes = [{ nodeType: 3, nodeValue: 'Direct layout text' }, new Element('span')];
+        target.innerText = 'Direct layout text and unrelated child text';
+        f.move(target);
+        await f.trigger(2000);
+        assert.deepEqual(translated(f), ['Direct layout text'], tag);
+    }
 });
 
 test('default image hover reads the alt label, without OCR', async () => {

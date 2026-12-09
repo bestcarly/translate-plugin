@@ -3,6 +3,7 @@
     const MAX_FETCHED_IMAGE_BYTES = 6 * 1024 * 1024 - 32;
     const EDITABLE = 'input, textarea, select, [contenteditable=""], [contenteditable="true"], [contenteditable="plaintext-only"]';
     const NOT_HOVERABLE = `${EDITABLE}, script, style, noscript, audio, iframe, pre`;
+    const LAYOUT_CONTAINERS = 'html, body, main, article, section, nav';
     const MODIFIER_FLAG = { alt: 'altKey', ctrl: 'ctrlKey', shift: 'shiftKey' };
     const MODIFIER_KEY = { alt: 'Alt', ctrl: 'Control', shift: 'Shift' };
     const HEX = /^#[0-9a-f]{6}$/i;
@@ -384,9 +385,13 @@
 
     function renderedText(target) {
         const caret = caretElement(target);
-        for (let node = caret || target, depth = 0; node && depth < 4
-            && !node.matches('html, body, main, article, section, nav'); node = composedParent(node), depth++) {
-            const text = (node.innerText ?? (node instanceof SVGElement ? node.textContent : '')).trim();
+        for (let node = caret || target, depth = 0; node && depth < 4; node = composedParent(node), depth++) {
+            const layout = node.matches(LAYOUT_CONTAINERS);
+            if (layout && node !== target) break;
+            const text = layout
+                ? Array.from(node.childNodes).filter((child) => child.nodeType === Node.TEXT_NODE)
+                    .map((child) => child.nodeValue).join(' ').trim()
+                : (node.innerText ?? (node instanceof SVGElement ? node.textContent : '')).trim();
             if (usable(text)) return text;
             if (node === target) {
                 const generated = ['::before', '::after'].map((pseudo) => {
@@ -395,7 +400,7 @@
                 }).join(' ').trim();
                 if (usable(generated)) return generated;
             }
-            if (text || node === target && target.childElementCount) break;
+            if (layout || text || node === target && target.childElementCount) break;
         }
         return '';
     }
