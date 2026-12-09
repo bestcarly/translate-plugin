@@ -485,11 +485,15 @@
         }
     }
 
+    function validImageSize({ width, height }) {
+        return width >= 24 && height >= 16;
+    }
+
     function imageSource(target, text, background) {
         const media = target.closest('img, canvas, svg, video');
-        if (!media && text) return null;
-        const { width, height } = (media || target).getBoundingClientRect();
-        if (width < 24 || height < 16) return null;
+        if (!media) return background && !text ? () => fetchImageSource(background) : null;
+        const box = media.getBoundingClientRect();
+        if (!validImageSize(box)) return null;
         if (media instanceof HTMLImageElement && media.complete && media.naturalWidth) {
             return () => rasterSource(media, media.naturalWidth, media.naturalHeight) || fetchImageSource(media.currentSrc);
         }
@@ -503,13 +507,12 @@
         if (media instanceof SVGSVGElement && !text) {
             return () => {
                 const svg = media.cloneNode(true);
-                svg.setAttribute('width', Math.min(2000, width));
-                svg.setAttribute('height', Math.min(2000, height));
+                svg.setAttribute('width', Math.min(2000, box.width));
+                svg.setAttribute('height', Math.min(2000, box.height));
                 return 'data:image/svg+xml,' + encodeURIComponent(new XMLSerializer().serializeToString(svg));
             };
         }
-        if (media) return null;
-        return background ? () => fetchImageSource(background) : null;
+        return null;
     }
 
     function triggerHover() {
@@ -520,8 +523,9 @@
         if (!manual && now - lastHoverRequest < settings.translationCooldown) return;
         const target = hitTarget(hoverEl);
         if (blocked(target)) return;
-        const background = settings.hoverOcrEnabled
+        let background = settings.hoverOcrEnabled
             ? getComputedStyle(target).backgroundImage.match(/^url\("([^"]+)"\)$/)?.[1] : null;
+        if (background && !validImageSize(target.getBoundingClientRect())) background = null;
         const domText = target.matches('img, canvas, video') ? '' : renderedText(target, Boolean(background));
         const text = domText || labelText(target);
         const image = settings.hoverOcrEnabled ? imageSource(target, domText, background) : null;

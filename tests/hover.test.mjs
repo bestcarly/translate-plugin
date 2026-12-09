@@ -209,6 +209,19 @@ test('a background-image tile reaches OCR rather than translating a sibling capt
     assert.deepEqual(translated(f), ['Recognized text']);
 });
 
+test('a small background icon still allows translation of its button text', async () => {
+    const f = await fixture({ hoverOcrEnabled: true });
+    const icon = new Element('span');
+    icon.getBoundingClientRect = () => ({ width: 16, height: 16 });
+    icon.backgroundImage = 'url("data:image/png;base64,Yg==")';
+    icon.parentElement = new Element('button');
+    icon.parentElement.innerText = 'Translate page';
+    f.move(icon);
+    await f.trigger(2000);
+    assert.deepEqual(ocr(f), []);
+    assert.deepEqual(translated(f), ['Translate page']);
+});
+
 test('only a video that has not started can send its poster to OCR', async () => {
     for (const playback of [{ paused: false }, { currentTime: 4 }, { played: { length: 1 } }]) {
         const f = await fixture({ hoverOcrEnabled: true });
