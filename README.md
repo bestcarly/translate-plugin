@@ -102,7 +102,7 @@ OLLAMA_ORIGINS=chrome-extension://* ollama serve
 Translate-AI is designed to make data flow explicit:
 
 - Text is sent only to the model service you configure. Cloud model providers can see the text you send them.
-- Hover translation never screenshots the page. If you enable OCR, it processes only the hovered image resource on your device. The extension may re-fetch an image without cookies; only recognized text is sent for translation. Images that cannot be read are skipped or fall back to their text label.
+- Hover translation never screenshots the page. If you enable OCR, it processes only the hovered image resource on your device. Image requests made for OCR follow the page's cross-origin restrictions and omit cookies. Only recognized text is sent for translation. Images that cannot be read are skipped or fall back to their text label.
 - When bookmarking a page, a short page excerpt may be sent to your configured model to generate tags and sentiment.
 - API keys are stored in `chrome.storage.local`, do not participate in browser sync, and are used only to authenticate with your configured model service.
 - Translation history, bookmarks, and thumbnails are stored locally. Cookies are only displayed temporarily in the side panel.
@@ -117,7 +117,7 @@ Translate-AI is designed to make data flow explicit:
 | `sidePanel` | Display the cookie inspector. |
 | `clipboardWrite` | Copy translations and panel content. |
 | `offscreen` | Run the local OCR worker when image OCR is enabled and triggered. |
-| `<all_urls>` | Inject the translation script, access the configured model endpoint, read hovered image resources when OCR is enabled, and capture bookmark thumbnails. |
+| `<all_urls>` | Inject the translation script, access the configured model endpoint, and capture bookmark thumbnails. |
 | `cookies` (optional) | Inspect cookies when the feature is first used. |
 
 `<all_urls>` is a sensitive permission; the extension includes no remotely loaded code.

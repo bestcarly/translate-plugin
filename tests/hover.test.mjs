@@ -37,9 +37,10 @@ class ImageElement extends Element {
     }
 }
 
-async function fixture(settings = {}) {
+async function fixture(settings = {}, imageType = 'image/png') {
     const events = new Map();
     const requests = [];
+    const fetches = [];
     const timers = new Map();
     let nextTimer = 0;
     class ShadowRoot {}
@@ -49,7 +50,17 @@ async function fixture(settings = {}) {
         addEventListener: (type, callback) => events.set(type, callback)
     };
     runInNewContext(script, {
-        AbortController, document, Element, ShadowRoot,
+        AbortController, AbortSignal, Blob, URL, document, Element, ShadowRoot,
+        FileReader: class {
+            async readAsDataURL(blob) {
+                this.result = 'data:' + blob.type + ';base64,' + Buffer.from(await blob.arrayBuffer()).toString('base64');
+                this.onload();
+            }
+        },
+        fetch: async (url, options) => {
+            fetches.push({ url: String(url), options });
+            return new Response('b', { headers: { 'content-type': imageType } });
+        },
         SVGElement: class extends Element {},
         SVGSVGElement: class extends Element {},
         HTMLImageElement: ImageElement,
@@ -84,6 +95,7 @@ async function fixture(settings = {}) {
     await Promise.resolve();
     return {
         requests,
+        fetches,
         ShadowRoot,
         move(element, isTrusted = true) {
             events.get('mousemove')({ isTrusted, clientX: 40, clientY: 40, composedPath: () => [element] });
@@ -95,7 +107,7 @@ async function fixture(settings = {}) {
                 timers.delete(id);
                 timer.callback();
             }
-            for (let i = 0; i < 5; i++) await Promise.resolve();
+            await new Promise(setImmediate);
         }
     };
 }
@@ -144,7 +156,7 @@ test('opt-in image OCR respects the modifier and translates recognized text', as
     assert.deepEqual(ocr(f), []);
     f.key('keydown', 'Alt');
     await f.trigger(120);
-    assert.deepEqual(ocr(f), ['https://example.test/image.png']);
+    assert.deepEqual(ocr(f), ['data:image/png;base64,Yg==']);
     assert.deepEqual(translated(f), ['Recognized text']);
 });
 
@@ -162,12 +174,31 @@ test('synthetic mouse and modifier events cannot schedule image OCR', async () =
     assert.deepEqual(ocr(manual), []);
 });
 
-test('image OCR rejects non-image data, privileged URLs and mixed content', () => {
-    assert.equal(validImageSource('data:image/png;base64,Yg==', true), true);
-    assert.equal(validImageSource('https://example.test/logo.png', true), true);
-    assert.equal(validImageSource('http://example.test/logo.png', false), true);
+test('the privileged OCR context accepts only bounded image data, never URLs', () => {
+    assert.equal(validImageSource('data:image/png;base64,Yg=='), true);
     for (const source of ['data:text/html,<p>text</p>', 'file:///image.png', 'http://example.test/logo.png',
-        'https://user:pass@example.test/image.png', 'chrome-extension://id/image.png']) {
-        assert.equal(validImageSource(source, true), false, source);
+        'https://example.test/logo.png', 'https://user:pass@example.test/image.png', 'chrome-extension://id/image.png',
+        'blob:https://example.test/id', 'data:image/png;base64,' + 'A'.repeat(8 * 1024 * 1024)]) {
+        assert.equal(validImageSource(source), false);
     }
+});
+
+test('hover image fetch blocks private destinations and does not forward non-image responses', async () => {
+    for (const source of ['http://127.1/logo.png', 'https://localhost./logo.png', 'http://10.0.0.1/logo.png',
+        'http://[::1]/logo.png', 'https://assets.internal/logo.png']) {
+        const f = await fixture({ hoverOcrEnabled: true });
+        const image = new ImageElement();
+        image.currentSrc = source;
+        f.move(image);
+        await f.trigger(2000);
+        assert.deepEqual(f.fetches, [], source);
+        assert.deepEqual(ocr(f), [], source);
+    }
+    const f = await fixture({ hoverOcrEnabled: true }, 'text/html');
+    f.move(new ImageElement());
+    await f.trigger(2000);
+    assert.equal(f.fetches[0].options.mode, 'cors');
+    assert.equal(f.fetches[0].options.credentials, 'omit');
+    assert.equal(f.fetches[0].options.redirect, 'error');
+    assert.deepEqual(ocr(f), []);
 });

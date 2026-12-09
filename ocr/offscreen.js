@@ -1,5 +1,5 @@
 import Tesseract from './vendor/tesseract.esm.min.js';
-import { MAX_IMAGE_BYTES } from './service.js';
+import { MAX_IMAGE_BYTES, validImageSource } from './service.js';
 
 const vendor = chrome.runtime.getURL('ocr/vendor/');
 const cache = new Map();
@@ -15,12 +15,8 @@ async function stopWorker() {
 }
 
 async function fetchImage(source) {
-    const response = await fetch(source, {
-        credentials: 'omit',
-        referrerPolicy: 'no-referrer',
-        redirect: 'error',
-        signal: AbortSignal.timeout(5000)
-    });
+    if (!validImageSource(source)) return null;
+    const response = await fetch(source);
     const type = response.headers.get('content-type') || '';
     const reader = response.body?.getReader();
     if (!reader) return null;

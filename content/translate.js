@@ -1,5 +1,6 @@
 (() => {
     const MAX_TEXT = 2000;
+    const MAX_FETCHED_IMAGE_BYTES = 6 * 1024 * 1024 - 32;
     const EDITABLE = 'input, textarea, select, [contenteditable=""], [contenteditable="true"], [contenteditable="plaintext-only"]';
     const NOT_HOVERABLE = `${EDITABLE}, script, style, noscript, audio, iframe, pre`;
     const MODIFIER_FLAG = { alt: 'altKey', ctrl: 'ctrlKey', shift: 'shiftKey' };
@@ -312,7 +313,8 @@
         }, 200);
 
         if (image) {
-            const source = image();
+            const source = await image();
+            if (id !== sequence) return;
             const recognized = source && await send({ type: 'ocr:recognize', source });
             if (id !== sequence) return;
             holdingImage = false;
@@ -416,19 +418,66 @@
         }
     }
 
+    async function fetchImageSource(source) {
+        try {
+            const url = new URL(source);
+            if (url.protocol === 'data:') return /^data:image\//i.test(source) ? source : null;
+            if (url.protocol !== 'blob:') {
+                const host = url.hostname.replace(/\.$/, '');
+                if (!['http:', 'https:'].includes(url.protocol) || url.username || url.password
+                    || host.includes(':') || !host.includes('.') || /\.(?:localhost|local|internal)$/.test(host)
+                    || /^(?:0|10|127|169\.254|172\.(?:1[6-9]|2\d|3[01])|192\.168|100\.(?:6[4-9]|[7-9]\d|1[01]\d|12[0-7]))\./.test(host)) {
+                    return null;
+                }
+            }
+            const response = await fetch(url, {
+                mode: 'cors',
+                credentials: 'omit',
+                referrerPolicy: 'no-referrer',
+                redirect: 'error',
+                signal: AbortSignal.timeout(5000)
+            });
+            const type = response.headers.get('content-type') || '';
+            if (!response.ok || !/^image\//i.test(type) || !response.body
+                || Number(response.headers.get('content-length')) > MAX_FETCHED_IMAGE_BYTES) return null;
+            const reader = response.body.getReader();
+            const chunks = [];
+            let size = 0;
+            try {
+                while (true) {
+                    const { done, value } = await reader.read();
+                    if (done) break;
+                    size += value.byteLength;
+                    if (size > MAX_FETCHED_IMAGE_BYTES) return null;
+                    chunks.push(value);
+                }
+            } finally {
+                await reader.cancel();
+            }
+            return await new Promise((resolve, reject) => {
+                const file = new FileReader();
+                file.onload = () => resolve(file.result);
+                file.onerror = () => reject(file.error);
+                file.readAsDataURL(new Blob(chunks, { type }));
+            });
+        } catch {
+            return null;
+        }
+    }
+
     function imageSource(target, text) {
         const media = target.closest('img, canvas, svg, video');
         if (!media && text) return null;
         const { width, height } = (media || target).getBoundingClientRect();
         if (width < 24 || height < 16) return null;
         if (media instanceof HTMLImageElement && media.complete && media.naturalWidth) {
-            return () => rasterSource(media, media.naturalWidth, media.naturalHeight) || media.currentSrc;
+            return () => rasterSource(media, media.naturalWidth, media.naturalHeight) || fetchImageSource(media.currentSrc);
         }
         if (media instanceof HTMLCanvasElement) {
             return () => rasterSource(media, media.width, media.height);
         }
         if (media instanceof HTMLVideoElement) {
-            return media.poster ? () => media.poster : null;
+            return media.poster ? () => fetchImageSource(media.poster) : null;
         }
         if (media instanceof SVGSVGElement && !text) {
             return () => {
@@ -440,7 +489,7 @@
         }
         if (media) return null;
         const background = getComputedStyle(target).backgroundImage.match(/^url\("([^"]+)"\)$/);
-        return background ? () => background[1] : null;
+        return background ? () => fetchImageSource(background[1]) : null;
     }
 
     function triggerHover() {

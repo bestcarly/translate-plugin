@@ -183,9 +183,7 @@ const handlers = {
         if (!sender.tab) return null;
         const { hoverEnabled, hoverOcrEnabled, hoverOcrLanguage } = await getSettings();
         if (!hoverEnabled || !hoverOcrEnabled) return null;
-        return withKeepAlive(() => recognizeImage(
-            request.source, (sender.url || '').startsWith('https:'), hoverOcrLanguage
-        ));
+        return withKeepAlive(() => recognizeImage(request.source, hoverOcrLanguage));
     },
     'ui:strings': () => ({
         copy: t('copy'),

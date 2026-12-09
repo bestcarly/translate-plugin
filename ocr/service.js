@@ -4,20 +4,13 @@ const OFFSCREEN_PATH = 'ocr/offscreen.html';
 
 let busy = false;
 
-export function validImageSource(source, securePage) {
-    if (typeof source !== 'string' || !source || source.length > MAX_IMAGE_BYTES) return false;
-    if (/^data:image\/[\w.+-]+(?:;[^,]*)?,/i.test(source)) return true;
-    if (source.length > 8192) return false;
-    try {
-        const url = new URL(source);
-        return (url.protocol === 'https:' || (!securePage && url.protocol === 'http:')) && !url.username && !url.password;
-    } catch {
-        return false;
-    }
+export function validImageSource(source) {
+    return typeof source === 'string' && source.length <= MAX_IMAGE_BYTES
+        && /^data:image\/[\w.+-]+(?:;[^,]*)?,/i.test(source);
 }
 
-export async function recognizeImage(source, securePage, language) {
-    if (busy || !validImageSource(source, securePage)) return null;
+export async function recognizeImage(source, language) {
+    if (busy || !validImageSource(source)) return null;
     busy = true;
     let timeout;
     try {
