@@ -82,7 +82,9 @@ async function fixture(settings = {}, imageType = 'image/png') {
         location: { origin: 'https://example.test', pathname: '/' },
         window: { addEventListener() {} },
         getComputedStyle: (node, pseudo) => ({
-            content: pseudo === '::before' && node.generated || 'none', backgroundImage: node.backgroundImage || 'none'
+            content: pseudo === '::before' && node.generated || 'none',
+            backgroundImage: node.backgroundImage || 'none',
+            display: node.display || 'inline'
         }),
         setTimeout: (callback, delay) => {
             timers.set(++nextTimer, { callback, delay });
@@ -170,6 +172,20 @@ test('hovering a code wrapper does not translate its nested code block', async (
     f.move(wrapper);
     await f.trigger(2000);
     assert.deepEqual(translated(f), []);
+});
+
+test('hovering a checkbox label preserves its visible inline text', async () => {
+    const f = await fixture();
+    const label = new Element('label');
+    const emphasis = new Element('strong');
+    emphasis.innerText = 'image translation';
+    const hidden = new Element('span');
+    hidden.display = 'none';
+    hidden.innerText = 'Hidden note';
+    label.childNodes = [new Element('input'), { nodeType: 3, nodeValue: 'Enable ' }, emphasis, hidden];
+    f.move(label);
+    await f.trigger(2000);
+    assert.deepEqual(translated(f), ['Enable image translation']);
 });
 
 test('default image hover reads the alt label, without OCR', async () => {

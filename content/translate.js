@@ -383,16 +383,30 @@
         return null;
     }
 
+    function unblockedText(node) {
+        if (!node.querySelector(NOT_HOVERABLE)) {
+            return node.innerText ?? (node instanceof SVGElement ? node.textContent : '');
+        }
+        return Array.from(node.childNodes, (child) => {
+            if (child.nodeType === Node.TEXT_NODE) return child.nodeValue;
+            if (!(child instanceof Element) || child.matches(NOT_HOVERABLE)) return '';
+            const { display } = getComputedStyle(child);
+            if (display === 'none') return '';
+            const text = unblockedText(child);
+            return display.startsWith('inline') || display === 'contents' ? text : `\n${text}\n`;
+        }).join('');
+    }
+
     function renderedText(target, localOnly) {
         const caret = caretElement(target);
         for (let node = caret && !blocked(caret) ? caret : target, depth = 0;
             node && depth < 4; node = composedParent(node), depth++) {
             const layout = node.matches(LAYOUT_CONTAINERS);
             if (layout && node !== target) break;
-            const text = layout || node.querySelector(NOT_HOVERABLE)
+            const text = layout
                 ? Array.from(node.childNodes).filter((child) => child.nodeType === Node.TEXT_NODE)
                     .map((child) => child.nodeValue).join(' ').trim()
-                : (node.innerText ?? (node instanceof SVGElement ? node.textContent : '')).trim();
+                : unblockedText(node).trim();
             if (usable(text)) return text;
             if (node === target) {
                 const generated = ['::before', '::after'].map((pseudo) => {
