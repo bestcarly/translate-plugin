@@ -384,9 +384,19 @@
         return null;
     }
 
+    function svgText(node) {
+        if (node.closest('title, desc, metadata, defs, symbol')) return '';
+        if (!node.closest('text')) return Array.from(node.querySelectorAll('text'), svgText).join('\n');
+        return Array.from(node.childNodes, (child) => {
+            if (child.nodeType === Node.TEXT_NODE) return child.nodeValue;
+            return child instanceof SVGElement ? svgText(child) : '';
+        }).join('');
+    }
+
     function unblockedText(node) {
+        if (node instanceof SVGElement) return svgText(node);
         if (!node.querySelector(NOT_HOVERABLE)) {
-            return node.innerText ?? (node instanceof SVGElement ? node.textContent : '');
+            return node.innerText ?? '';
         }
         return Array.from(node.childNodes, (child) => {
             if (child.nodeType === Node.TEXT_NODE) return child.nodeValue;
@@ -423,13 +433,18 @@
                 }).join(' ').trim();
                 if (usable(generated)) return generated;
             }
-            if (layout || text || node === target && (localOnly || target.childElementCount)) break;
+            if (layout || text || node instanceof SVGSVGElement
+                || node === target && (localOnly || target.childElementCount)) break;
         }
         return '';
     }
 
     function labelText(target) {
-        return ['aria-label', 'title', 'alt'].map((name) => target.getAttribute(name)?.trim()).find(usable) || '';
+        const label = ['aria-label', 'title', 'alt'].map((name) => target.getAttribute(name)?.trim()).find(usable);
+        if (label) return label;
+        const title = target instanceof SVGElement
+            ? target.closest('svg')?.querySelector(':scope > title')?.textContent.trim() : '';
+        return usable(title) ? title : '';
     }
 
     function rasterSource(element, width, height) {

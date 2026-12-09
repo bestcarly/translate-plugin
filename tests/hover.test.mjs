@@ -17,7 +17,7 @@ class Element {
         this.isConnected = true;
     }
     matches(selector) { return selector.split(', ').includes(this.tag); }
-    closest(selector) { return this.matches(selector) ? this : null; }
+    closest(selector) { return this.matches(selector) ? this : this.parentElement?.closest(selector) ?? null; }
     getRootNode() { return this.root || {}; }
     getBoundingClientRect() { return { width: 320, height: 120 }; }
     getAttribute(name) { return this.attrs[name]; }
@@ -25,6 +25,7 @@ class Element {
     attachShadow() { return new Element(); }
     querySelector(selector) {
         if (selector === '.close') return new Element();
+        if (selector === ':scope > title') selector = 'title';
         return this.childNodes.find((child) => child.matches?.(selector)) || null;
     }
     addEventListener() {}
@@ -47,6 +48,18 @@ class VideoElement extends Element {
         this.poster = 'data:image/png;base64,Yg==';
         Object.assign(this, { paused: true, currentTime: 0, played: { length: 0 } }, playback);
     }
+}
+
+class SvgElement extends Element {
+    querySelectorAll(selector) {
+        return this.childNodes.flatMap((child) => child instanceof SvgElement
+            ? [...(child.matches(selector) ? [child] : []), ...child.querySelectorAll(selector)] : []);
+    }
+}
+
+class SvgRoot extends SvgElement {
+    constructor() { super('svg'); }
+    cloneNode() { return new SvgRoot(); }
 }
 
 async function fixture(settings = {}, imageType = 'image/png', rasterData) {
@@ -75,8 +88,9 @@ async function fixture(settings = {}, imageType = 'image/png', rasterData) {
             fetches.push({ url: String(url), options });
             return new Response('b', { headers: { 'content-type': imageType } });
         },
-        SVGElement: class extends Element {},
-        SVGSVGElement: class extends Element {},
+        SVGElement: SvgElement,
+        SVGSVGElement: SvgRoot,
+        XMLSerializer: class { serializeToString() { return '<svg />'; } },
         HTMLImageElement: ImageElement,
         HTMLCanvasElement: class extends Element {},
         HTMLVideoElement: VideoElement,
@@ -278,6 +292,38 @@ test('only a video that has not started can send its poster to OCR', async () =>
     f.move(new VideoElement());
     await f.trigger(2000);
     assert.deepEqual(ocr(f), ['data:image/png;base64,Yg==']);
+});
+
+test('an SVG title is a fallback label, not visible text that bypasses OCR', async () => {
+    const root = new SvgRoot();
+    const title = Object.assign(new SvgElement('title'), { textContent: 'Accessible image title', parentElement: root });
+    const path = Object.assign(new SvgElement('path'), { parentElement: root });
+    root.childNodes = [title, path];
+    root.textContent = title.textContent;
+
+    const withoutOcr = await fixture();
+    withoutOcr.move(root);
+    await withoutOcr.trigger(2000);
+    assert.deepEqual(translated(withoutOcr), ['Accessible image title']);
+
+    const withOcr = await fixture({ hoverOcrEnabled: true });
+    withOcr.move(path);
+    await withOcr.trigger(2000);
+    assert.deepEqual(ocr(withOcr), ['data:image/svg+xml,%3Csvg%20%2F%3E']);
+    assert.deepEqual(translated(withOcr), ['Recognized text']);
+});
+
+test('rendered SVG text is translated directly without OCR', async () => {
+    const f = await fixture({ hoverOcrEnabled: true });
+    const root = new SvgRoot();
+    const text = Object.assign(new SvgElement('text'), {
+        parentElement: root, childNodes: [{ nodeType: 3, nodeValue: 'Visible SVG text' }]
+    });
+    root.childNodes = [text];
+    f.move(root);
+    await f.trigger(2000);
+    assert.deepEqual(ocr(f), []);
+    assert.deepEqual(translated(f), ['Visible SVG text']);
 });
 
 test('opt-in image OCR respects the modifier and translates recognized text', async () => {
