@@ -12,14 +12,35 @@ Translate-AI 是一个开源、注重隐私的浏览器 AI 翻译扩展。你可
 ## 截图
 
 <p align="center">
+  <img src="docs/screenshots/ocr-translation.png" width="400" alt="Translate-AI 图片 OCR 翻译" />
+</p>
+<p align="center"><sub>悬停图片：识别出的原文和译文同时显示，都可以复制，全程在本机处理。</sub></p>
+
+<p align="center">
   <img src="docs/screenshots/page-translation.png" width="780" alt="Translate-AI 网页划词翻译" />
 </p>
-<p align="center"><sub>网页划词翻译：译文卡片使用封闭的 Shadow DOM 渲染。</sub></p>
+<p align="center"><sub>在任意网页划词，译文就地出现，卡片使用封闭的 Shadow DOM 渲染。</sub></p>
+
+<table align="center">
+  <tr>
+    <td><img src="docs/screenshots/history.png" alt="Translate-AI 翻译历史" /></td>
+    <td><img src="docs/screenshots/bookmarks.png" alt="Translate-AI 收藏夹" /></td>
+  </tr>
+  <tr>
+    <td align="center"><sub>翻译历史按天分组、支持搜索，相同文本直接复用。</sub></td>
+    <td align="center"><sub>网页收藏自动截取封面缩略图，并用模型生成标签与情感倾向。</sub></td>
+  </tr>
+</table>
 
 <p align="center">
   <img src="docs/screenshots/translator.png" width="900" alt="Translate-AI 独立翻译器" />
 </p>
 <p align="center"><sub>独立翻译器：支持自动检测语言与流式输出。</sub></p>
+
+<p align="center">
+  <img src="docs/screenshots/data-backup.png" width="860" alt="Translate-AI 数据备份设置" />
+</p>
+<p align="center"><sub>设置、翻译历史和收藏可以导出备份，跨浏览器和设备迁移。</sub></p>
 
 ## 功能
 

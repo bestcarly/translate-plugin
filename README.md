@@ -17,14 +17,35 @@
 ## Screenshots
 
 <p align="center">
+  <img src="docs/screenshots/ocr-translation.png" width="400" alt="Translate-AI image OCR translation" />
+</p>
+<p align="center"><sub>Hover an image: the recognized text and its translation appear together, ready to copy. Processed entirely on your device.</sub></p>
+
+<p align="center">
   <img src="docs/screenshots/page-translation.png" width="780" alt="Translate-AI selection translation card" />
 </p>
-<p align="center"><sub>Selection translation in a closed Shadow DOM card.</sub></p>
+<p align="center"><sub>Select text anywhere and the translation appears in place, inside a closed Shadow DOM card.</sub></p>
+
+<table align="center">
+  <tr>
+    <td><img src="docs/screenshots/history.png" alt="Translate-AI translation history" /></td>
+    <td><img src="docs/screenshots/bookmarks.png" alt="Translate-AI bookmark manager" /></td>
+  </tr>
+  <tr>
+    <td align="center"><sub>Searchable history, grouped by day and reused as a cache.</sub></td>
+    <td align="center"><sub>Bookmarks with thumbnails, model-generated tags, and sentiment.</sub></td>
+  </tr>
+</table>
 
 <p align="center">
   <img src="docs/screenshots/translator.png" width="900" alt="Translate-AI standalone translator" />
 </p>
 <p align="center"><sub>The standalone translator with streaming output.</sub></p>
+
+<p align="center">
+  <img src="docs/screenshots/data-backup.png" width="860" alt="Translate-AI data backup settings" />
+</p>
+<p align="center"><sub>Export and import your settings, history, and bookmarks across browsers and devices.</sub></p>
 
 ## Why Translate-AI?
 
