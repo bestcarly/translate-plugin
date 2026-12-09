@@ -483,7 +483,8 @@
             return () => rasterSource(media, media.width, media.height);
         }
         if (media instanceof HTMLVideoElement) {
-            return media.poster ? () => fetchImageSource(media.poster) : null;
+            return media.poster && media.paused && media.currentTime === 0 && !media.played.length
+                ? () => fetchImageSource(media.poster) : null;
         }
         if (media instanceof SVGSVGElement && !text) {
             return () => {

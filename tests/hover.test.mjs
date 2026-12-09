@@ -41,6 +41,14 @@ class ImageElement extends Element {
     }
 }
 
+class VideoElement extends Element {
+    constructor(playback = {}) {
+        super('video');
+        this.poster = 'data:image/png;base64,Yg==';
+        Object.assign(this, { paused: true, currentTime: 0, played: { length: 0 } }, playback);
+    }
+}
+
 async function fixture(settings = {}, imageType = 'image/png') {
     const events = new Map();
     const requests = [];
@@ -69,7 +77,7 @@ async function fixture(settings = {}, imageType = 'image/png') {
         SVGSVGElement: class extends Element {},
         HTMLImageElement: ImageElement,
         HTMLCanvasElement: class extends Element {},
-        HTMLVideoElement: class extends Element {},
+        HTMLVideoElement: VideoElement,
         Node: { TEXT_NODE: 3 },
         location: { origin: 'https://example.test', pathname: '/' },
         window: { addEventListener() {} },
@@ -183,6 +191,19 @@ test('a background-image tile reaches OCR rather than translating a sibling capt
     await f.trigger(2000);
     assert.deepEqual(ocr(f), ['data:image/png;base64,Yg==']);
     assert.deepEqual(translated(f), ['Recognized text']);
+});
+
+test('only a video that has not started can send its poster to OCR', async () => {
+    for (const playback of [{ paused: false }, { currentTime: 4 }, { played: { length: 1 } }]) {
+        const f = await fixture({ hoverOcrEnabled: true });
+        f.move(new VideoElement(playback));
+        await f.trigger(2000);
+        assert.deepEqual(ocr(f), []);
+    }
+    const f = await fixture({ hoverOcrEnabled: true });
+    f.move(new VideoElement());
+    await f.trigger(2000);
+    assert.deepEqual(ocr(f), ['data:image/png;base64,Yg==']);
 });
 
 test('opt-in image OCR respects the modifier and translates recognized text', async () => {
