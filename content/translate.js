@@ -556,7 +556,7 @@
         modifierHeld = Boolean(event[flag]);
         if (!settings.hoverEnabled) return;
         const hit = event.composedPath()[0];
-        const target = hit instanceof Element && hit !== host ? hit : null;
+        const target = hit instanceof Element && hit !== host ? hitTarget(hit) : null;
         if (target === hoverEl) return;
         clearTimeout(hoverTimer);
         hoverEl = target;

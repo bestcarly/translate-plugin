@@ -92,6 +92,7 @@ async function fixture(settings = {}, imageType = 'image/png') {
         },
         clearTimeout: (timer) => timers.delete(timer),
         chrome: {
+            dom: { openOrClosedShadowRoot: (node) => node.closedRoot },
             runtime: {
                 onMessage: { addListener() {} },
                 async sendMessage(message) {
@@ -140,6 +141,24 @@ test('hover reads text rendered after the pointer arrives inside a shadow root',
     await f.trigger(2000);
     assert.deepEqual(translated(f), ['Dynamically rendered']);
     assert.deepEqual(ocr(f), []);
+});
+
+test('moving between blocks in a closed shadow root restarts hover translation', async () => {
+    const f = await fixture({ translationCooldown: 0 });
+    const host = new Element('custom-widget');
+    const first = new Element('p');
+    first.innerText = 'First shadow block';
+    const second = new Element('p');
+    second.innerText = 'Second shadow block';
+    let hit = first;
+    host.closedRoot = Object.assign(new f.ShadowRoot(), { host, elementFromPoint: () => hit });
+    first.root = second.root = host.closedRoot;
+    f.move(host);
+    await f.trigger(2000);
+    hit = second;
+    f.move(host);
+    await f.trigger(2000);
+    assert.deepEqual(translated(f), ['First shadow block', 'Second shadow block']);
 });
 
 test('hover reads CSS-generated text without OCR', async () => {
