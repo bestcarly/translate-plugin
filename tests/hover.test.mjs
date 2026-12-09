@@ -313,6 +313,18 @@ test('an SVG title is a fallback label, not visible text that bypasses OCR', asy
     assert.deepEqual(translated(withOcr), ['Recognized text']);
 });
 
+test('a shape title takes precedence over the SVG root title without OCR', async () => {
+    const f = await fixture();
+    const root = new SvgRoot();
+    const shape = Object.assign(new SvgElement('path'), { parentElement: root });
+    shape.childNodes = [Object.assign(new SvgElement('title'), { textContent: 'Shape tooltip' })];
+    root.childNodes = [Object.assign(new SvgElement('title'), { textContent: 'Whole diagram' }), shape];
+    f.move(shape);
+    await f.trigger(2000);
+    assert.deepEqual(translated(f), ['Shape tooltip']);
+    assert.deepEqual(ocr(f), []);
+});
+
 test('hovering an unlabeled decorative SVG can translate its button text', async () => {
     for (const hoverOcrEnabled of [false, true]) {
         const f = await fixture({ hoverOcrEnabled });

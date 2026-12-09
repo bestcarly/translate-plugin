@@ -442,9 +442,12 @@
     function labelText(target) {
         const label = ['aria-label', 'title', 'alt'].map((name) => target.getAttribute(name)?.trim()).find(usable);
         if (label) return label;
-        const title = target instanceof SVGElement
-            ? target.closest('svg')?.querySelector(':scope > title')?.textContent.trim() : '';
-        return usable(title) ? title : '';
+        for (let node = target; node instanceof SVGElement; node = node.parentElement) {
+            const title = node.querySelector(':scope > title')?.textContent.trim();
+            if (usable(title)) return title;
+            if (node instanceof SVGSVGElement) break;
+        }
+        return '';
     }
 
     function rasterSource(element, width, height) {
