@@ -1,6 +1,7 @@
 (() => {
     const MAX_TEXT = 2000;
-    const MAX_FETCHED_IMAGE_BYTES = 6 * 1024 * 1024 - 32;
+    const MAX_OCR_SOURCE_LENGTH = 8 * 1024 * 1024;
+    const MAX_FETCHED_IMAGE_BYTES = MAX_OCR_SOURCE_LENGTH * 3 / 4 - 32;
     const EDITABLE = 'input, textarea, select, [contenteditable=""], [contenteditable="true"], [contenteditable="plaintext-only"]';
     const NOT_HOVERABLE = `${EDITABLE}, script, style, noscript, audio, iframe, pre`;
     const LAYOUT_CONTAINERS = 'html, body, main, article, section, nav';
@@ -439,7 +440,8 @@
         canvas.height = Math.max(1, Math.round(height * scale));
         try {
             canvas.getContext('2d').drawImage(element, 0, 0, canvas.width, canvas.height);
-            return canvas.toDataURL('image/png');
+            const source = canvas.toDataURL('image/png');
+            return source.startsWith('data:image/') && source.length <= MAX_OCR_SOURCE_LENGTH ? source : null;
         } catch {
             return null;
         }

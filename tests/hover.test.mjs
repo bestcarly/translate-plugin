@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { runInNewContext } from 'node:vm';
-import { validImageSource } from '../ocr/service.js';
+import { MAX_IMAGE_BYTES, validImageSource } from '../ocr/service.js';
 
 const script = await readFile(new URL('../content/translate.js', import.meta.url), 'utf8');
 
@@ -49,7 +49,7 @@ class VideoElement extends Element {
     }
 }
 
-async function fixture(settings = {}, imageType = 'image/png') {
+async function fixture(settings = {}, imageType = 'image/png', rasterData) {
     const events = new Map();
     const requests = [];
     const fetches = [];
@@ -58,7 +58,9 @@ async function fixture(settings = {}, imageType = 'image/png') {
     class ShadowRoot {}
     const document = {
         documentElement: new Element('html'),
-        createElement: (tag) => new Element(tag),
+        createElement: (tag) => tag === 'canvas' && rasterData
+            ? { getContext: () => ({ drawImage() {} }), toDataURL: () => rasterData }
+            : new Element(tag),
         addEventListener: (type, callback) => events.set(type, callback)
     };
     runInNewContext(script, {
@@ -304,6 +306,16 @@ test('synthetic mouse and modifier events cannot schedule image OCR', async () =
     manual.key('keydown', 'Alt', false);
     await manual.trigger(120);
     assert.deepEqual(ocr(manual), []);
+});
+
+test('an oversized PNG raster falls back to the smaller original image', async () => {
+    const raster = 'data:image/png;base64,' + 'A'.repeat(MAX_IMAGE_BYTES);
+    const f = await fixture({ hoverOcrEnabled: true }, 'image/jpeg', raster);
+    const image = new ImageElement();
+    f.move(image);
+    await f.trigger(2000);
+    assert.deepEqual(f.fetches.map(({ url }) => url), [image.currentSrc]);
+    assert.deepEqual(ocr(f), ['data:image/jpeg;base64,Yg==']);
 });
 
 test('the privileged OCR context accepts only bounded image data, never URLs', () => {
