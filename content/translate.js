@@ -397,17 +397,23 @@
         }).join('');
     }
 
+    function directText(node) {
+        return Array.from(node.childNodes).filter((child) => child.nodeType === Node.TEXT_NODE)
+            .map((child) => child.nodeValue).join(' ').trim();
+    }
+
     function renderedText(target, localOnly) {
         const caret = caretElement(target);
         for (let node = caret && !blocked(caret) ? caret : target, depth = 0;
             node && depth < 4; node = composedParent(node), depth++) {
             const layout = node.matches(LAYOUT_CONTAINERS);
             if (layout && node !== target) break;
-            const text = layout
-                ? Array.from(node.childNodes).filter((child) => child.nodeType === Node.TEXT_NODE)
-                    .map((child) => child.nodeValue).join(' ').trim()
-                : unblockedText(node).trim();
+            const text = layout ? directText(node) : unblockedText(node).trim();
             if (usable(text)) return text;
+            if (!layout && text.length > MAX_TEXT) {
+                const direct = directText(node);
+                if (usable(direct)) return direct;
+            }
             if (node === target) {
                 const generated = ['::before', '::after'].map((pseudo) => {
                     const content = getComputedStyle(node, pseudo).content;

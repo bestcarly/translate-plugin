@@ -188,6 +188,18 @@ test('hovering a checkbox label preserves its visible inline text', async () => 
     assert.deepEqual(translated(f), ['Enable image translation']);
 });
 
+test('a long descendant list does not suppress short direct hover text', async () => {
+    const f = await fixture();
+    const wrapper = new Element('div');
+    const list = new Element('ul');
+    list.display = 'block';
+    list.innerText = 'Long list item. '.repeat(150);
+    wrapper.childNodes = [new Element('input'), { nodeType: 3, nodeValue: 'List heading' }, list];
+    f.move(wrapper);
+    await f.trigger(2000);
+    assert.deepEqual(translated(f), ['List heading']);
+});
+
 test('default image hover reads the alt label, without OCR', async () => {
     const f = await fixture();
     f.move(new ImageElement());
