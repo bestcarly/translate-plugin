@@ -551,8 +551,12 @@
             ? getComputedStyle(target).backgroundImage.match(/^url\("([^"]+)"\)$/)?.[1] : null;
         if (background && !validImageSize(target.getBoundingClientRect())) background = null;
         const domText = target.matches('img, canvas, video') ? '' : renderedText(target, Boolean(background));
-        const text = domText || labelText(target);
         const image = settings.hoverOcrEnabled ? imageSource(target, domText, background) : null;
+        let text = domText || labelText(target);
+        if (!text && !image && target instanceof SVGElement) {
+            const button = target.closest('button, [role="button"]');
+            if (button) text = unblockedText(button).trim();
+        }
         if (!image && !usable(text)) return;
         if (!image && visible?.text === text) {
             clearTimeout(hideTimer);
