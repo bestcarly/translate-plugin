@@ -200,6 +200,18 @@ test('a long descendant list does not suppress short direct hover text', async (
     assert.deepEqual(translated(f), ['List heading']);
 });
 
+test('a checkbox label keeps line breaks even without adjacent spaces', async () => {
+    const f = await fixture();
+    const label = new Element('label');
+    label.childNodes = [
+        new Element('input'), { nodeType: 3, nodeValue: 'First' },
+        new Element('br'), { nodeType: 3, nodeValue: 'second' }
+    ];
+    f.move(label);
+    await f.trigger(2000);
+    assert.deepEqual(translated(f), ['First\nsecond']);
+});
+
 test('default image hover reads the alt label, without OCR', async () => {
     const f = await fixture();
     f.move(new ImageElement());

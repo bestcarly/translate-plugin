@@ -392,6 +392,7 @@
             if (!(child instanceof Element) || child.matches(NOT_HOVERABLE)) return '';
             const { display } = getComputedStyle(child);
             if (display === 'none') return '';
+            if (child.matches('br')) return '\n';
             const text = unblockedText(child);
             return display.startsWith('inline') || display === 'contents' ? text : `\n${text}\n`;
         }).join('');
