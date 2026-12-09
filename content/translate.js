@@ -383,7 +383,7 @@
         return null;
     }
 
-    function renderedText(target) {
+    function renderedText(target, localOnly) {
         const caret = caretElement(target);
         for (let node = caret || target, depth = 0; node && depth < 4; node = composedParent(node), depth++) {
             const layout = node.matches(LAYOUT_CONTAINERS);
@@ -400,7 +400,7 @@
                 }).join(' ').trim();
                 if (usable(generated)) return generated;
             }
-            if (layout || text || node === target && target.childElementCount) break;
+            if (layout || text || node === target && (localOnly || target.childElementCount)) break;
         }
         return '';
     }
@@ -470,7 +470,7 @@
         }
     }
 
-    function imageSource(target, text) {
+    function imageSource(target, text, background) {
         const media = target.closest('img, canvas, svg, video');
         if (!media && text) return null;
         const { width, height } = (media || target).getBoundingClientRect();
@@ -493,8 +493,7 @@
             };
         }
         if (media) return null;
-        const background = getComputedStyle(target).backgroundImage.match(/^url\("([^"]+)"\)$/);
-        return background ? () => fetchImageSource(background[1]) : null;
+        return background ? () => fetchImageSource(background) : null;
     }
 
     function triggerHover() {
@@ -505,9 +504,11 @@
         if (!manual && now - lastHoverRequest < settings.translationCooldown) return;
         const target = hitTarget(hoverEl);
         if (blocked(target)) return;
-        const domText = target.matches('img, canvas, video') ? '' : renderedText(target);
+        const background = settings.hoverOcrEnabled
+            ? getComputedStyle(target).backgroundImage.match(/^url\("([^"]+)"\)$/)?.[1] : null;
+        const domText = target.matches('img, canvas, video') ? '' : renderedText(target, Boolean(background));
         const text = domText || labelText(target);
-        const image = settings.hoverOcrEnabled ? imageSource(target, domText) : null;
+        const image = settings.hoverOcrEnabled ? imageSource(target, domText, background) : null;
         if (!image && !usable(text)) return;
         if (!image && visible?.text === text) {
             clearTimeout(hideTimer);

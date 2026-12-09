@@ -71,7 +71,7 @@ async function fixture(settings = {}, imageType = 'image/png') {
         location: { origin: 'https://example.test', pathname: '/' },
         window: { addEventListener() {} },
         getComputedStyle: (node, pseudo) => ({
-            content: pseudo === '::before' && node.generated || 'none', backgroundImage: 'none'
+            content: pseudo === '::before' && node.generated || 'none', backgroundImage: node.backgroundImage || 'none'
         }),
         setTimeout: (callback, delay) => {
             timers.set(++nextTimer, { callback, delay });
@@ -157,6 +157,19 @@ test('default image hover reads the alt label, without OCR', async () => {
     await f.trigger(2000);
     assert.deepEqual(ocr(f), []);
     assert.deepEqual(translated(f), ['Alternative label']);
+});
+
+test('a background-image tile reaches OCR rather than translating a sibling caption', async () => {
+    const f = await fixture({ hoverOcrEnabled: true });
+    const tile = new Element('div');
+    const parent = new Element('div');
+    parent.innerText = 'Neighboring caption';
+    tile.parentElement = parent;
+    tile.backgroundImage = 'url("data:image/png;base64,Yg==")';
+    f.move(tile);
+    await f.trigger(2000);
+    assert.deepEqual(ocr(f), ['data:image/png;base64,Yg==']);
+    assert.deepEqual(translated(f), ['Recognized text']);
 });
 
 test('opt-in image OCR respects the modifier and translates recognized text', async () => {
