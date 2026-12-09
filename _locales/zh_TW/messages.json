@@ -203,18 +203,6 @@
   "opt_hover": {
     "message": "懸停翻譯"
   },
-  "opt_ocr": {
-    "message": "懸停辨識圖片文字"
-  },
-  "opt_ocr_help": {
-    "message": "預設關閉。開啟後，依上方的懸停觸發方式在本機辨識圖片文字。"
-  },
-  "opt_ocr_language": {
-    "message": "圖片文字語言"
-  },
-  "ocr_recognizing": {
-    "message": "正在辨識圖片文字"
-  },
   "opt_hover_help": {
     "message": "滑鼠停留在一段文字上時顯示譯文。"
   },

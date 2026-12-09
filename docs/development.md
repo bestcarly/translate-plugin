@@ -10,13 +10,12 @@ Translate-AI is a Manifest V3 browser extension written in plain HTML, CSS, and 
 
 - `background.js` runs in the extension service worker and centralizes model requests, context-menu actions, bookmark creation, notifications, and settings migration.
 - `content/translate.js` is injected into web pages. It detects selection/hover translation triggers and renders translation cards inside a closed Shadow DOM.
-- `ocr/` creates an offscreen document on demand to run the bundled Tesseract worker. It receives the hovered image only after the user opts in, then returns recognized text to the regular translation flow. It does not capture tab screenshots.
 - Extension pages share ES modules from `shared/`, including settings, LLM requests, language detection, history, bookmarks, i18n, errors, DOM helpers, and UI styles.
 - Model calls support OpenAI-compatible chat completions and Ollama, including streaming responses where available.
 - API keys are stored in `chrome.storage.local`. General settings are stored in `chrome.storage.sync`.
 - Version 1.x settings are migrated automatically when the extension starts after an upgrade.
 
-The project intentionally avoids a framework, bundler, telemetry, and remote code. The build copies runtime files and a pinned subset of the Tesseract packages into `dist/`.
+The project intentionally avoids a framework, bundler, runtime dependencies, telemetry, and remote code so the behavior associated with sensitive browser permissions remains easy to inspect.
 
 ## Project structure
 
@@ -41,7 +40,6 @@ translate-plugin/
 │   ├── theme-init.js         # First-frame theme initialization
 │   └── ui.css                # Design tokens and shared components
 ├── popup/                    # Toolbar popup
-├── ocr/                      # On-demand local image recognition
 ├── options/                  # Settings page
 ├── translator/               # Standalone translator page
 ├── history/                  # Translation history page
@@ -65,21 +63,21 @@ translate-plugin/
 Requirements:
 
 - Chrome 123 or later for running the extension.
-- Node.js 22 or later for packaging, tests, and validation scripts.
+- Node.js 22 or later for tests and validation scripts.
+- No `npm install` step is required because the project has no dependencies.
 
-Run `npm ci` and `npm run build`, then load the generated extension:
+Load the source directory directly:
 
 1. Open `chrome://extensions/`.
 2. Enable **Developer mode**.
-3. Click **Load unpacked** and select `dist/`.
-4. After editing files, run `npm run build` again and click the reload button on the extension card.
+3. Click **Load unpacked** and select the repository root.
+4. After editing files, click the reload button on the extension card.
 
 ## Validation commands
 
 ```bash
 npm test        # run unit tests with the built-in Node test runner
 npm run check   # validate locale keys, placeholders, and references
-npm run build   # package the extension and its local OCR assets
 ```
 
 The locale checker verifies that:
@@ -92,7 +90,7 @@ The locale checker verifies that:
 
 ## Coding guidelines
 
-- Keep dependencies to a minimum and package any runtime code locally.
+- Keep the project dependency-free unless there is a strong reason to add a build step.
 - Reuse modules in `shared/` instead of duplicating logic across pages.
 - Keep model credentials out of content scripts and never send them to translated websites.
 - Treat page content as untrusted data when constructing model prompts.
@@ -115,4 +113,4 @@ Before opening a pull request:
 
 ## Packaging notes
 
-A distributable zip should contain the contents of the generated `dist/` directory with `manifest.json` at the zip root. Do not include source-only development files or `node_modules/`.
+The source root is already a loadable extension directory; there is no compilation step. A distributable zip should contain runtime files only and keep `manifest.json` at the zip root. Development files such as `tests/`, `tools/`, `docs/`, `.git/`, local agent state, and generated `dist/` output should be excluded.

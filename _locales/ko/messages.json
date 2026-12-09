@@ -203,18 +203,6 @@
   "opt_hover": {
     "message": "마우스 오버 번역"
   },
-  "opt_ocr": {
-    "message": "마우스를 올리면 이미지 텍스트 인식"
-  },
-  "opt_ocr_help": {
-    "message": "기본적으로 꺼져 있습니다. 위의 호버 설정에 따라 기기에서 이미지 텍스트를 인식합니다."
-  },
-  "opt_ocr_language": {
-    "message": "이미지 텍스트 언어"
-  },
-  "ocr_recognizing": {
-    "message": "이미지 텍스트 인식 중"
-  },
   "opt_hover_help": {
     "message": "포인터가 텍스트 위에 머무르면 번역을 표시합니다."
   },

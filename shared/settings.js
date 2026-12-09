@@ -22,8 +22,6 @@ export const DEFAULTS = Object.freeze({
     hoverEnabled: true,
     hoverModifier: 'none',
     hoverDelay: 2000,
-    hoverOcrEnabled: false,
-    hoverOcrLanguage: 'eng',
     translationCooldown: 2000,
     translatorSourceLanguage: 'auto',
     translatorTargetLanguage: 'zh-CN',
