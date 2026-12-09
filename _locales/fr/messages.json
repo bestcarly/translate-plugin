@@ -203,6 +203,39 @@
   "opt_hover": {
     "message": "Traduire au survol"
   },
+  "opt_ocr": {
+    "message": "Reconnaissance du texte des images au survol"
+  },
+  "opt_ocr_help": {
+    "message": "Désactivée par défaut. Le texte est reconnu sur cet appareil avec le déclenchement choisi et l’assistant macOS."
+  },
+  "ocr_host": {
+    "message": "Assistant OCR pour macOS"
+  },
+  "ocr_check": {
+    "message": "Vérifier l’assistant"
+  },
+  "ocr_extension_id": {
+    "message": "Identifiant de l’extension :"
+  },
+  "ocr_host_ready": {
+    "message": "Assistant connecté."
+  },
+  "ocr_host_unavailable": {
+    "message": "Assistant indisponible. Installez-le pour cet identifiant d’extension, puis vérifiez à nouveau."
+  },
+  "ocr_host_unsupported": {
+    "message": "La reconnaissance de texte dans les images nécessite macOS 13 ou une version ultérieure."
+  },
+  "ocr_failed": {
+    "message": "L’assistant OCR pour macOS n’a pas pu lire cette image."
+  },
+  "opt_ocr_language": {
+    "message": "Langue du texte de l’image"
+  },
+  "ocr_recognizing": {
+    "message": "Reconnaissance du texte de l’image"
+  },
   "opt_hover_help": {
     "message": "Affiche la traduction lorsque le pointeur s'arrête sur un bloc de texte."
   },

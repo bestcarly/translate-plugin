@@ -10,12 +10,13 @@ Translate-AI is a Manifest V3 browser extension written in plain HTML, CSS, and 
 
 - `background.js` runs in the extension service worker and centralizes model requests, context-menu actions, bookmark creation, notifications, and settings migration.
 - `content/translate.js` is injected into web pages. It detects selection/hover translation triggers and renders translation cards inside a closed Shadow DOM.
+- `ocr/` validates and forwards bounded image data to the optional `native/macos/` Swift helper, using Chromium Native Messaging. The helper uses Apple Vision on macOS 13+ and returns only recognized text. It has no network code and receives no screenshots or image URLs.
 - Extension pages share ES modules from `shared/`, including settings, LLM requests, language detection, history, bookmarks, i18n, errors, DOM helpers, and UI styles.
 - Model calls support OpenAI-compatible chat completions and Ollama, including streaming responses where available.
 - API keys are stored in `chrome.storage.local`. General settings are stored in `chrome.storage.sync`.
 - Version 1.x settings are migrated automatically when the extension starts after an upgrade.
 
-The project intentionally avoids a framework, bundler, runtime dependencies, telemetry, and remote code so the behavior associated with sensitive browser permissions remains easy to inspect.
+The project has no npm dependencies, framework, telemetry, or remote code. The build copies extension runtime files into `dist/`.
 
 ## Project structure
 
@@ -40,6 +41,8 @@ translate-plugin/
 │   ├── theme-init.js         # First-frame theme initialization
 │   └── ui.css                # Design tokens and shared components
 ├── popup/                    # Toolbar popup
+├── ocr/                      # Native Messaging client for image recognition
+├── native/macos/             # Optional Vision helper and per-browser installer
 ├── options/                  # Settings page
 ├── translator/               # Standalone translator page
 ├── history/                  # Translation history page
@@ -63,21 +66,21 @@ translate-plugin/
 Requirements:
 
 - Chrome 123 or later for running the extension.
-- Node.js 22 or later for tests and validation scripts.
-- No `npm install` step is required because the project has no dependencies.
+- Node.js 22 or later for packaging, tests, and validation scripts.
 
-Load the source directory directly:
+Run `npm run build`, then load the generated extension:
 
 1. Open `chrome://extensions/`.
 2. Enable **Developer mode**.
-3. Click **Load unpacked** and select the repository root.
-4. After editing files, click the reload button on the extension card.
+3. Click **Load unpacked** and select `dist/`.
+4. After editing files, run `npm run build` again and click the reload button on the extension card.
 
 ## Validation commands
 
 ```bash
 npm test        # run unit tests with the built-in Node test runner
 npm run check   # validate locale keys, placeholders, and references
+npm run build   # package the extension
 ```
 
 The locale checker verifies that:
@@ -90,7 +93,7 @@ The locale checker verifies that:
 
 ## Coding guidelines
 
-- Keep the project dependency-free unless there is a strong reason to add a build step.
+- Keep dependencies to a minimum and package any runtime code locally.
 - Reuse modules in `shared/` instead of duplicating logic across pages.
 - Keep model credentials out of content scripts and never send them to translated websites.
 - Treat page content as untrusted data when constructing model prompts.
@@ -113,4 +116,6 @@ Before opening a pull request:
 
 ## Packaging notes
 
-The source root is already a loadable extension directory; there is no compilation step. A distributable zip should contain runtime files only and keep `manifest.json` at the zip root. Development files such as `tests/`, `tools/`, `docs/`, `.git/`, local agent state, and generated `dist/` output should be excluded.
+A distributable zip should contain the contents of the generated `dist/` directory with `manifest.json` at the zip root. Do not include source-only development files or `node_modules/`.
+
+The macOS helper is installed separately from source; see the [installation instructions](../README.md#optional-macos-ocr-helper). The installer allowlists the extension ID shown in Settings instead of using a fixed extension key. Test the helper with **Check helper** and hover a text image after opting in to OCR.

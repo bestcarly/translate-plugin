@@ -203,6 +203,39 @@
   "opt_hover": {
     "message": "Traducir al pasar el cursor"
   },
+  "opt_ocr": {
+    "message": "OCR en imágenes al pasar el cursor"
+  },
+  "opt_ocr_help": {
+    "message": "Desactivado por defecto. Reconoce el texto de las imágenes en el dispositivo con la activación elegida y el asistente para macOS."
+  },
+  "ocr_host": {
+    "message": "Asistente de OCR para macOS"
+  },
+  "ocr_check": {
+    "message": "Comprobar asistente"
+  },
+  "ocr_extension_id": {
+    "message": "ID de la extensión:"
+  },
+  "ocr_host_ready": {
+    "message": "Asistente conectado."
+  },
+  "ocr_host_unavailable": {
+    "message": "Asistente no disponible. Instálalo para este ID de extensión y vuelve a comprobarlo."
+  },
+  "ocr_host_unsupported": {
+    "message": "El OCR de imágenes requiere macOS 13 o posterior."
+  },
+  "ocr_failed": {
+    "message": "El asistente de OCR para macOS no pudo leer esta imagen."
+  },
+  "opt_ocr_language": {
+    "message": "Idioma del texto de la imagen"
+  },
+  "ocr_recognizing": {
+    "message": "Reconociendo texto en la imagen"
+  },
   "opt_hover_help": {
     "message": "Muestra la traducción cuando el cursor se detiene sobre un bloque de texto."
   },

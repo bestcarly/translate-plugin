@@ -203,6 +203,39 @@
   "opt_hover": {
     "message": "Beim Überfahren übersetzen"
   },
+  "opt_ocr": {
+    "message": "Texterkennung in Bildern beim Darüberfahren"
+  },
+  "opt_ocr_help": {
+    "message": "Standardmäßig aus. Erkennt Bildtext lokal mit dem gewählten Auslöser und der macOS-Hilfsanwendung."
+  },
+  "ocr_host": {
+    "message": "macOS-OCR-Hilfsanwendung"
+  },
+  "ocr_check": {
+    "message": "Hilfsanwendung prüfen"
+  },
+  "ocr_extension_id": {
+    "message": "Erweiterungs-ID:"
+  },
+  "ocr_host_ready": {
+    "message": "Hilfsanwendung verbunden."
+  },
+  "ocr_host_unavailable": {
+    "message": "Hilfsanwendung nicht erreichbar. Für diese Erweiterungs-ID installieren und erneut prüfen."
+  },
+  "ocr_host_unsupported": {
+    "message": "Bild-OCR erfordert macOS 13 oder neuer."
+  },
+  "ocr_failed": {
+    "message": "Die macOS-OCR-Hilfsanwendung konnte dieses Bild nicht lesen."
+  },
+  "opt_ocr_language": {
+    "message": "Sprache des Bildtexts"
+  },
+  "ocr_recognizing": {
+    "message": "Bildtext wird erkannt"
+  },
   "opt_hover_help": {
     "message": "Zeigt die Übersetzung an, wenn der Mauszeiger auf einem Textblock ruht."
   },

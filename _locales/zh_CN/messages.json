@@ -203,6 +203,39 @@
   "opt_hover": {
     "message": "悬停翻译"
   },
+  "opt_ocr": {
+    "message": "悬停识别图片文字"
+  },
+  "opt_ocr_help": {
+    "message": "默认关闭。开启后，按所选悬停方式通过 macOS 本机助手识别图片文字。"
+  },
+  "ocr_host": {
+    "message": "macOS OCR 助手"
+  },
+  "ocr_check": {
+    "message": "检查助手"
+  },
+  "ocr_extension_id": {
+    "message": "扩展程序 ID："
+  },
+  "ocr_host_ready": {
+    "message": "已连接助手。"
+  },
+  "ocr_host_unavailable": {
+    "message": "无法连接助手。请使用此扩展程序 ID 安装助手，然后重试。"
+  },
+  "ocr_host_unsupported": {
+    "message": "图片 OCR 需要 macOS 13 或更高版本。"
+  },
+  "ocr_failed": {
+    "message": "macOS OCR 助手无法读取此图片。"
+  },
+  "opt_ocr_language": {
+    "message": "图片文字语言"
+  },
+  "ocr_recognizing": {
+    "message": "正在识别图片文字"
+  },
   "opt_hover_help": {
     "message": "鼠标停留在一段文字上时显示译文。"
   },

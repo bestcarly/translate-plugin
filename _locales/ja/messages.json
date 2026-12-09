@@ -203,6 +203,39 @@
   "opt_hover": {
     "message": "ホバーで翻訳"
   },
+  "opt_ocr": {
+    "message": "ホバー時に画像の文字を認識"
+  },
+  "opt_ocr_help": {
+    "message": "既定ではオフです。選択したホバー操作に従い、macOS ヘルパーで画像内の文字を端末上で認識します。"
+  },
+  "ocr_host": {
+    "message": "macOS OCR ヘルパー"
+  },
+  "ocr_check": {
+    "message": "ヘルパーを確認"
+  },
+  "ocr_extension_id": {
+    "message": "拡張機能 ID："
+  },
+  "ocr_host_ready": {
+    "message": "ヘルパーに接続しました。"
+  },
+  "ocr_host_unavailable": {
+    "message": "ヘルパーに接続できません。この拡張機能 ID でインストールしてから再試行してください。"
+  },
+  "ocr_host_unsupported": {
+    "message": "画像 OCR には macOS 13 以降が必要です。"
+  },
+  "ocr_failed": {
+    "message": "macOS OCR ヘルパーがこの画像を読み取れませんでした。"
+  },
+  "opt_ocr_language": {
+    "message": "画像内の文字の言語"
+  },
+  "ocr_recognizing": {
+    "message": "画像の文字を認識中"
+  },
   "opt_hover_help": {
     "message": "ポインターをテキストの上で止めると訳文を表示します。"
   },

@@ -5,6 +5,7 @@ import { translate, listModels, LLMError } from '../shared/llm.js';
 import { describeError } from '../shared/errors.js';
 import { promptName } from '../shared/languages.js';
 import { $, h, toast, bindLanguagePicker, displayLanguage } from '../shared/dom.js';
+import { ocrHostStatus, ocrLanguage, OCR_LANGUAGES } from '../ocr/service.js';
 
 const settings = await boot({ page: 'options', titleKey: 'nav_settings' });
 const isMac = /mac/i.test(navigator.userAgentData?.platform || navigator.platform);
@@ -63,6 +64,7 @@ function refresh() {
     for (const el of document.querySelectorAll('[data-hover-auto]')) {
         el.hidden = settings.hoverModifier !== 'none';
     }
+    $('#ocrOptions').hidden = !settings.hoverOcrEnabled;
     $('#overlayCustom').hidden = settings.overlayTheme !== 'custom';
     $('#opacityValue').textContent = `${Math.round(settings.overlayOpacity * 100)}%`;
 
@@ -84,6 +86,10 @@ function fillSelects() {
         ['shift', t('hover_trigger_hold', 'Shift')]
     ];
     $('#hoverModifier').append(...modifiers.map(([value, label]) => new Option(label, value)));
+    $('#hoverOcrLanguage').append(
+        new Option(t('ui_language_auto'), 'auto'),
+        ...Object.entries(OCR_LANGUAGES).map(([value, label]) => new Option(label, value))
+    );
     $('#uiLanguage').append(
         new Option(t('ui_language_auto'), 'auto'),
         ...UI_LANGUAGES.map(([value, label]) => new Option(label, value))
@@ -93,7 +99,7 @@ function fillSelects() {
 function bindControls() {
     for (const el of document.querySelectorAll('[data-setting]')) {
         const key = el.dataset.setting;
-        writeControl(el, settings[key]);
+        writeControl(el, key === 'hoverOcrLanguage' ? ocrLanguage(settings[key]) : settings[key]);
         const live = ['text', 'url', 'password', 'range', 'color', 'number', ''].includes(el.type) && el.tagName === 'INPUT';
         el.addEventListener(live ? 'input' : 'change', () => {
             if (el.type === 'radio' && !el.checked) return;
@@ -178,12 +184,25 @@ function watchSections() {
     activate(location.hash.slice(1) || 'service');
 }
 
+async function checkOcrHost() {
+    const button = $('#ocrCheck');
+    const status = $('#ocrStatus');
+    button.disabled = true;
+    status.textContent = '';
+    const result = await ocrHostStatus();
+    status.textContent = t(`ocr_host_${result}`);
+    button.disabled = false;
+}
+
 fillSelects();
 bindControls();
 refresh();
 watchSections();
 
 $('#version').textContent = `v${chrome.runtime.getManifest().version}`;
+$('#ocrExtensionId').textContent = chrome.runtime.id;
+$('#ocrCheck').addEventListener('click', checkOcrHost);
+if (settings.hoverOcrEnabled) checkOcrHost();
 
 $('#toggleKey').addEventListener('click', () => {
     const input = $('#apiKey');

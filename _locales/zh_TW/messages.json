@@ -203,6 +203,39 @@
   "opt_hover": {
     "message": "懸停翻譯"
   },
+  "opt_ocr": {
+    "message": "懸停辨識圖片文字"
+  },
+  "opt_ocr_help": {
+    "message": "預設關閉。開啟後，依所選懸停方式透過 macOS 本機助手辨識圖片文字。"
+  },
+  "ocr_host": {
+    "message": "macOS OCR 助手"
+  },
+  "ocr_check": {
+    "message": "檢查助手"
+  },
+  "ocr_extension_id": {
+    "message": "擴充功能 ID："
+  },
+  "ocr_host_ready": {
+    "message": "已連線到助手。"
+  },
+  "ocr_host_unavailable": {
+    "message": "無法連線到助手。請以此擴充功能 ID 安裝助手後重試。"
+  },
+  "ocr_host_unsupported": {
+    "message": "圖片 OCR 需要 macOS 13 或更新版本。"
+  },
+  "ocr_failed": {
+    "message": "macOS OCR 助手無法讀取這張圖片。"
+  },
+  "opt_ocr_language": {
+    "message": "圖片文字語言"
+  },
+  "ocr_recognizing": {
+    "message": "正在辨識圖片文字"
+  },
   "opt_hover_help": {
     "message": "滑鼠停留在一段文字上時顯示譯文。"
   },

@@ -203,6 +203,39 @@
   "opt_hover": {
     "message": "Translate on hover"
   },
+  "opt_ocr": {
+    "message": "Image OCR on hover"
+  },
+  "opt_ocr_help": {
+    "message": "Off by default. Reads images on this device using the selected hover trigger and the macOS helper."
+  },
+  "ocr_host": {
+    "message": "macOS OCR helper"
+  },
+  "ocr_check": {
+    "message": "Check helper"
+  },
+  "ocr_extension_id": {
+    "message": "Extension ID:"
+  },
+  "ocr_host_ready": {
+    "message": "Helper connected."
+  },
+  "ocr_host_unavailable": {
+    "message": "Helper unavailable. Install it for this extension ID, then check again."
+  },
+  "ocr_host_unsupported": {
+    "message": "Image OCR requires macOS 13 or later."
+  },
+  "ocr_failed": {
+    "message": "The macOS OCR helper could not read this image."
+  },
+  "opt_ocr_language": {
+    "message": "Image text language"
+  },
+  "ocr_recognizing": {
+    "message": "Reading image text"
+  },
   "opt_hover_help": {
     "message": "Show the translation when the pointer rests on a block of text."
   },

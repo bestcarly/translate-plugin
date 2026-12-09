@@ -6,7 +6,7 @@ Translate-AI 是一个开源、注重隐私的浏览器 AI 翻译扩展。你可
 
 - 不内置 API Key，不经过中转服务器
 - 没有遥测、广告或第三方统计
-- 无运行时依赖、无构建步骤，源码即扩展
+- 使用原生 HTML/CSS/JavaScript 和可选的 Swift OCR 助手，不加载远程代码
 - 支持 9 种界面语言、17 种预设目标语言和自定义目标语言
 
 ## 截图
@@ -24,6 +24,7 @@ Translate-AI 是一个开源、注重隐私的浏览器 AI 翻译扩展。你可
 ## 功能
 
 - 选中文本后原地翻译，也可以悬停段落自动翻译，或设置按住修饰键触发。
+- macOS 13 及以上可通过本机助手调用 Apple Vision，自动识别简体中文、繁体中文、日文和英文，也可以手动选择语言。图片 OCR 默认关闭；如只想按需识别，可将悬停触发方式设为按住修饰键。
 - 支持右键翻译；在无法注入脚本的页面会转到独立翻译器。
 - 自动跳过目标语言文本，并避开输入框和可编辑区域；悬停翻译还会跳过代码块。
 - 相同文本优先复用本地历史记录，避免重复请求模型。
@@ -45,6 +46,8 @@ Translate-AI 是一个开源、注重隐私的浏览器 AI 翻译扩展。你可
 
 ```bash
 git clone https://github.com/bestcarly/translate-plugin.git
+cd translate-plugin
+npm run build
 ```
 
 然后：
@@ -52,9 +55,24 @@ git clone https://github.com/bestcarly/translate-plugin.git
 1. 打开 `chrome://extensions/`。
 2. 开启「开发者模式」。
 3. 点击「加载已解压的扩展程序」。
-4. 选择克隆后的 `translate-plugin` 文件夹。
+4. 选择生成的 `dist/` 文件夹。
 
-项目无需构建，源码根目录就是扩展目录。如果下载的是 zip 文件，请先解压；Chrome 不能直接加载 zip。首次安装会自动打开设置页。
+从源码打包需要 Node.js 22 或更高版本。如果下载的是已打包的扩展 zip 文件，解压后直接选择解压目录。首次安装会自动打开设置页。
+
+### 安装可选的 macOS OCR 助手
+
+1. 使用 macOS 13 或更高版本。如尚未安装 Apple 命令行工具，运行 `xcode-select --install`。
+2. 打开扩展的「设置 → 网页翻译」，复制「macOS OCR 助手」下的扩展程序 ID。
+3. 在源码目录运行以下命令，将 `YOUR_EXTENSION_ID` 替换为复制的 ID：
+
+   ```sh
+   sh native/macos/install.sh YOUR_EXTENSION_ID chrome
+   ```
+
+   也可将 `chrome` 换成 `chromium`、`edge` 或 `brave`。安装不需要管理员权限。
+4. 返回设置，点击「检查助手」，确认已连接后开启「悬停识别图片文字」。如果更换扩展目录导致 ID 变化，请用新 ID 重新安装助手。
+
+卸载时运行 `sh native/macos/install.sh --uninstall chrome`，需要时替换浏览器名。普通网页文本翻译不需要助手，在其他系统上也可照常使用。
 
 ## 配置模型服务
 
@@ -83,6 +101,7 @@ OLLAMA_ORIGINS=chrome-extension://* ollama serve
 ## 隐私与权限
 
 - 待翻译文本只会发送到你配置的模型服务；如果使用云端模型，该提供商会看到你发送的文本。
+- 悬停翻译不会截取网页画面。开启 OCR 后只在本机识别悬停的图片资源；如需重新请求图片，请求会遵守网页的跨域限制，且不带 Cookie。只有识别出的文本会交给翻译服务。无法读取的图片会跳过或回退到图片的文字说明。
 - 收藏网页时，一小段页面摘要可能会发送给你配置的模型，用于生成标签与情感倾向。
 - API Key 保存在 `chrome.storage.local`，不参与浏览器同步，只用于向你配置的模型服务鉴权。
 - 翻译历史、收藏和缩略图保存在本机；Cookie 只在侧边栏临时展示。
@@ -96,14 +115,15 @@ OLLAMA_ORIGINS=chrome-extension://* ollama serve
 | `notifications` | 显示收藏结果提示。 |
 | `sidePanel` | 显示 Cookie 检查面板。 |
 | `clipboardWrite` | 复制译文或面板内容。 |
-| `<all_urls>` | 注入翻译脚本、访问配置的模型服务地址、截取收藏缩略图。 |
+| `nativeMessaging` | 触发图片识别时将光标下的图片发送给已单独安装的 macOS OCR 助手，或检查助手状态。 |
+| `<all_urls>` | 注入翻译脚本、访问配置的模型服务地址，以及截取收藏缩略图。 |
 | `cookies`（可选） | 首次使用 Cookie 检查时请求。 |
 
-`<all_urls>` 是敏感权限，因此项目特意保持无依赖、无构建的源码结构，方便审计。
+`<all_urls>` 是敏感权限；扩展不加载远程代码。
 
 ## 开发与贡献
 
-扩展本身没有运行时依赖，也不需要构建。Node.js 22+ 仅用于测试和校验：
+使用 Node.js 22+ 打包扩展并运行校验：
 
 ```bash
 npm test        # 单元测试

@@ -17,7 +17,8 @@
     "contextMenus",
     "notifications",
     "sidePanel",
-    "clipboardWrite"
+    "clipboardWrite",
+    "nativeMessaging"
   ],
   "optional_permissions": [
     "cookies"
