@@ -85,10 +85,10 @@ async function fixture(settings = {}) {
     return {
         requests,
         ShadowRoot,
-        move(element) {
-            events.get('mousemove')({ clientX: 40, clientY: 40, composedPath: () => [element] });
+        move(element, isTrusted = true) {
+            events.get('mousemove')({ isTrusted, clientX: 40, clientY: 40, composedPath: () => [element] });
         },
-        key(type, key) { events.get(type)({ key }); },
+        key(type, key, isTrusted = true) { events.get(type)({ key, isTrusted }); },
         async trigger(delay) {
             for (const [id, timer] of timers) {
                 if (timer.delay !== delay) continue;
@@ -146,6 +146,20 @@ test('opt-in image OCR respects the modifier and translates recognized text', as
     await f.trigger(120);
     assert.deepEqual(ocr(f), ['https://example.test/image.png']);
     assert.deepEqual(translated(f), ['Recognized text']);
+});
+
+test('synthetic mouse and modifier events cannot schedule image OCR', async () => {
+    const image = new ImageElement();
+    const auto = await fixture({ hoverOcrEnabled: true });
+    auto.move(image, false);
+    await auto.trigger(2000);
+    assert.deepEqual(ocr(auto), []);
+
+    const manual = await fixture({ hoverOcrEnabled: true, hoverModifier: 'alt' });
+    manual.move(image);
+    manual.key('keydown', 'Alt', false);
+    await manual.trigger(120);
+    assert.deepEqual(ocr(manual), []);
 });
 
 test('image OCR rejects non-image data, privileged URLs and mixed content', () => {

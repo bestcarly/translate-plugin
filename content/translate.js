@@ -468,6 +468,7 @@
     }
 
     function onMouseMove(event) {
+        if (!event.isTrusted) return;
         pointer = { x: event.clientX, y: event.clientY };
         const flag = MODIFIER_FLAG[settings.hoverModifier];
         modifierHeld = Boolean(event[flag]);
@@ -493,6 +494,7 @@
     }
 
     function onKeyDown(event) {
+        if (!event.isTrusted) return;
         if (event.key === 'Escape') {
             clearTimeout(hoverTimer);
             if (visible) hide();
