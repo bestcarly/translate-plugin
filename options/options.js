@@ -5,6 +5,7 @@ import { translate, listModels, LLMError } from '../shared/llm.js';
 import { describeError } from '../shared/errors.js';
 import { promptName } from '../shared/languages.js';
 import { $, h, toast, bindLanguagePicker, displayLanguage } from '../shared/dom.js';
+import { OCR_LANGUAGES } from '../ocr/service.js';
 
 const settings = await boot({ page: 'options', titleKey: 'nav_settings' });
 const isMac = /mac/i.test(navigator.userAgentData?.platform || navigator.platform);
@@ -63,6 +64,7 @@ function refresh() {
     for (const el of document.querySelectorAll('[data-hover-auto]')) {
         el.hidden = settings.hoverModifier !== 'none';
     }
+    $('#ocrOptions').hidden = !settings.hoverOcrEnabled;
     $('#overlayCustom').hidden = settings.overlayTheme !== 'custom';
     $('#opacityValue').textContent = `${Math.round(settings.overlayOpacity * 100)}%`;
 
@@ -84,6 +86,7 @@ function fillSelects() {
         ['shift', t('hover_trigger_hold', 'Shift')]
     ];
     $('#hoverModifier').append(...modifiers.map(([value, label]) => new Option(label, value)));
+    $('#hoverOcrLanguage').append(...Object.entries(OCR_LANGUAGES).map(([value, label]) => new Option(label, value)));
     $('#uiLanguage').append(
         new Option(t('ui_language_auto'), 'auto'),
         ...UI_LANGUAGES.map(([value, label]) => new Option(label, value))

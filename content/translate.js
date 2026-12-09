@@ -1,7 +1,7 @@
 (() => {
     const MAX_TEXT = 2000;
     const EDITABLE = 'input, textarea, select, [contenteditable=""], [contenteditable="true"], [contenteditable="plaintext-only"]';
-    const NOT_HOVERABLE = `${EDITABLE}, script, style, noscript, canvas, video, audio, iframe, pre`;
+    const NOT_HOVERABLE = `${EDITABLE}, script, style, noscript, audio, iframe, pre`;
     const MODIFIER_FLAG = { alt: 'altKey', ctrl: 'ctrlKey', shift: 'shiftKey' };
     const MODIFIER_KEY = { alt: 'Alt', ctrl: 'Control', shift: 'Shift' };
     const HEX = /^#[0-9a-f]{6}$/i;
@@ -11,6 +11,7 @@
         hoverEnabled: true,
         hoverModifier: 'none',
         hoverDelay: 2000,
+        hoverOcrEnabled: false,
         translationCooldown: 2000,
         overlayTheme: 'auto',
         overlayBg: '#ffffff',
@@ -18,7 +19,8 @@
         overlayOpacity: 1
     };
     const settings = { ...DEFAULTS };
-    let strings = { copy: 'Copy', copied: 'Copied', close: 'Close', translating: 'Translating', openSettings: 'Open settings' };
+    let strings = { copy: 'Copy', copied: 'Copied', close: 'Close', translating: 'Translating',
+        recognizing: 'Reading image text', openSettings: 'Open settings' };
 
     const STYLE = `
         .card {
@@ -117,6 +119,8 @@
     let loadingTimer = 0;
     let lastHoverRequest = 0;
     let pointer = { x: 0, y: 0 };
+    let modifierHeld = false;
+    let holdingImage = false;
 
     function teardown() {
         listeners.abort();
@@ -231,9 +235,9 @@
         card.classList.add('show');
     }
 
-    function renderLoading() {
+    function renderLoading(label) {
         const dots = el('span', 'dots');
-        dots.setAttribute('aria-label', strings.translating);
+        dots.setAttribute('aria-label', label);
         dots.append(el('i'), el('i'), el('i'));
         bodyEl.className = 'body';
         bodyEl.replaceChildren(dots);
@@ -267,6 +271,7 @@
         clearTimeout(loadingTimer);
         sequence++;
         visible = null;
+        holdingImage = false;
         card?.classList.remove('show');
     }
 
@@ -294,16 +299,30 @@
         }, 1200);
     }
 
-    async function run(text, rect, trigger, force = false) {
+    async function run(text, rect, trigger, force = false, image = null) {
         if (!host) build();
         const id = ++sequence;
         clearTimeout(hideTimer);
         clearTimeout(loadingTimer);
         anchorRect = rect;
         visible = { text, trigger };
+        holdingImage = Boolean(image);
         loadingTimer = setTimeout(() => {
-            if (id === sequence) renderLoading();
+            if (id === sequence) renderLoading(image ? strings.recognizing : strings.translating);
         }, 200);
+
+        if (image) {
+            const source = image();
+            const recognized = source && await send({ type: 'ocr:recognize', source });
+            if (id !== sequence) return;
+            holdingImage = false;
+            if (usable(recognized?.text)) text = recognized.text;
+            if (!usable(text)) {
+                hide();
+                return;
+            }
+            visible.text = text;
+        }
 
         const result = await send({
             type: 'translate',
@@ -312,8 +331,8 @@
             force,
             url: location.origin + location.pathname
         });
-        clearTimeout(loadingTimer);
         if (id !== sequence) return;
+        clearTimeout(loadingTimer);
         if (!result || result.skipped) hide();
         else if (result.ok) renderResult(result);
         else renderError(result);
@@ -324,59 +343,173 @@
         return text.length > 1 || /[^\x00-\x7f]/.test(text);
     }
 
-    function isHoverable(node) {
-        if (!(node instanceof Element) || node === host || node.closest(NOT_HOVERABLE)) return false;
-        for (const child of node.childNodes) {
-            if (child.nodeType === Node.TEXT_NODE && child.nodeValue.trim().length > 1) return true;
+    function composedParent(node) {
+        return node.assignedSlot || node.parentElement || node.getRootNode().host;
+    }
+
+    function blocked(node) {
+        for (let item = node; item; item = composedParent(item)) {
+            if (item === host || item.isContentEditable || item.matches(NOT_HOVERABLE)) return true;
         }
         return false;
     }
 
+    function hitTarget(target) {
+        let root = target.shadowRoot || chrome.dom?.openOrClosedShadowRoot(target);
+        while (root) {
+            const hit = root.elementFromPoint(pointer.x, pointer.y);
+            if (!hit || hit === target || hit.getRootNode() !== root) break;
+            target = hit;
+            root = target.shadowRoot || chrome.dom?.openOrClosedShadowRoot(target);
+        }
+        return target;
+    }
+
+    function caretElement(target) {
+        const shadowRoots = [];
+        for (let node = target; node; node = composedParent(node)) {
+            const root = node.getRootNode();
+            if (root instanceof ShadowRoot && !shadowRoots.includes(root)) shadowRoots.push(root);
+        }
+        const node = document.caretPositionFromPoint?.(pointer.x, pointer.y, { shadowRoots })?.offsetNode
+            || document.caretRangeFromPoint?.(pointer.x, pointer.y)?.startContainer;
+        if (node?.nodeType !== Node.TEXT_NODE) return null;
+        for (let item = node.parentElement; item; item = composedParent(item)) {
+            if (item === target) return node.parentElement;
+        }
+        return null;
+    }
+
+    function renderedText(target) {
+        const caret = caretElement(target);
+        for (let node = caret || target, depth = 0; node && depth < 4
+            && !node.matches('html, body, main, article, section, nav'); node = composedParent(node), depth++) {
+            const text = (node.innerText ?? (node instanceof SVGElement ? node.textContent : '')).trim();
+            if (usable(text)) return text;
+            if (node === target) {
+                const generated = ['::before', '::after'].map((pseudo) => {
+                    const content = getComputedStyle(node, pseudo).content;
+                    return /^"[^"]*"$/.test(content) ? content.slice(1, -1) : '';
+                }).join(' ').trim();
+                if (usable(generated)) return generated;
+            }
+            if (text || node === target && target.childElementCount) break;
+        }
+        return '';
+    }
+
+    function labelText(target) {
+        return ['aria-label', 'title', 'alt'].map((name) => target.getAttribute(name)?.trim()).find(usable) || '';
+    }
+
+    function rasterSource(element, width, height) {
+        if (!width || !height) return null;
+        const scale = Math.min(1, 2000 / Math.max(width, height));
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.max(1, Math.round(width * scale));
+        canvas.height = Math.max(1, Math.round(height * scale));
+        try {
+            canvas.getContext('2d').drawImage(element, 0, 0, canvas.width, canvas.height);
+            return canvas.toDataURL('image/png');
+        } catch {
+            return null;
+        }
+    }
+
+    function imageSource(target, text) {
+        const media = target.closest('img, canvas, svg, video');
+        if (!media && text) return null;
+        const { width, height } = (media || target).getBoundingClientRect();
+        if (width < 24 || height < 16) return null;
+        if (media instanceof HTMLImageElement && media.complete && media.naturalWidth) {
+            return () => rasterSource(media, media.naturalWidth, media.naturalHeight) || media.currentSrc;
+        }
+        if (media instanceof HTMLCanvasElement) {
+            return () => rasterSource(media, media.width, media.height);
+        }
+        if (media instanceof HTMLVideoElement) {
+            return media.poster ? () => media.poster : null;
+        }
+        if (media instanceof SVGSVGElement && !text) {
+            return () => {
+                const svg = media.cloneNode(true);
+                svg.setAttribute('width', Math.min(2000, width));
+                svg.setAttribute('height', Math.min(2000, height));
+                return 'data:image/svg+xml,' + encodeURIComponent(new XMLSerializer().serializeToString(svg));
+            };
+        }
+        if (media) return null;
+        const background = getComputedStyle(target).backgroundImage.match(/^url\("([^"]+)"\)$/);
+        return background ? () => background[1] : null;
+    }
+
     function triggerHover() {
-        const target = hoverEl;
-        if (!target?.isConnected || (visible && visible.trigger !== 'hover')) return;
+        if (!settings.hoverEnabled || !hoverEl?.isConnected || (visible && visible.trigger !== 'hover')) return;
         const manual = settings.hoverModifier in MODIFIER_FLAG;
+        if (manual && !modifierHeld) return;
         const now = Date.now();
         if (!manual && now - lastHoverRequest < settings.translationCooldown) return;
-        const text = (target.innerText || target.textContent || '').trim();
-        if (!usable(text) || visible?.text === text) return;
+        const target = hitTarget(hoverEl);
+        if (blocked(target)) return;
+        const domText = target.matches('img, canvas, video') ? '' : renderedText(target);
+        const text = domText || labelText(target);
+        const image = settings.hoverOcrEnabled ? imageSource(target, domText) : null;
+        if (!image && !usable(text)) return;
+        if (!image && visible?.text === text) {
+            clearTimeout(hideTimer);
+            return;
+        }
         lastHoverRequest = now;
         const box = target.getBoundingClientRect();
         const rect = box.height <= 160
             ? box
             : { left: pointer.x, top: pointer.y - 12, bottom: pointer.y + 16, width: 0, height: 28 };
-        run(text, rect, 'hover');
+        run(text, rect, 'hover', false, image);
     }
 
-    function onMouseOver(event) {
+    function onMouseMove(event) {
+        pointer = { x: event.clientX, y: event.clientY };
+        const flag = MODIFIER_FLAG[settings.hoverModifier];
+        modifierHeld = Boolean(event[flag]);
         if (!settings.hoverEnabled) return;
-        const target = isHoverable(event.target) ? event.target : null;
+        const hit = event.composedPath()[0];
+        const target = hit instanceof Element && hit !== host ? hit : null;
         if (target === hoverEl) return;
         clearTimeout(hoverTimer);
         hoverEl = target;
+        if (holdingImage) hide();
+        else if (visible?.trigger === 'hover' && hit !== host) scheduleHide();
         if (!target) return;
-        const flag = MODIFIER_FLAG[settings.hoverModifier];
         if (!flag) hoverTimer = setTimeout(triggerHover, settings.hoverDelay);
-        else if (event[flag]) hoverTimer = setTimeout(triggerHover, 120);
+        else if (modifierHeld) hoverTimer = setTimeout(triggerHover, 120);
     }
 
     function onMouseOut(event) {
-        if (event.target !== hoverEl) return;
+        if (event.relatedTarget) return;
         clearTimeout(hoverTimer);
         hoverEl = null;
-        if (visible?.trigger === 'hover') scheduleHide();
+        if (holdingImage) hide();
+        else if (visible?.trigger === 'hover') scheduleHide();
     }
 
     function onKeyDown(event) {
         if (event.key === 'Escape') {
+            clearTimeout(hoverTimer);
             if (visible) hide();
             return;
         }
         if (!settings.hoverEnabled || !hoverEl || event.repeat) return;
         if (event.key === MODIFIER_KEY[settings.hoverModifier]) {
+            modifierHeld = true;
             clearTimeout(hoverTimer);
             hoverTimer = setTimeout(triggerHover, 120);
         }
+    }
+
+    function onKeyUp(event) {
+        if (event.key !== MODIFIER_KEY[settings.hoverModifier]) return;
+        modifierHeld = false;
+        clearTimeout(hoverTimer);
     }
 
     function translateSelection() {
@@ -401,6 +534,8 @@
     }
 
     function onScroll(event) {
+        clearTimeout(hoverTimer);
+        hoverEl = null;
         if (visible && event.target !== host) hide();
     }
 
@@ -423,6 +558,7 @@
         for (const key of Object.keys(DEFAULTS)) {
             if (key in changes) settings[key] = changes[key].newValue ?? DEFAULTS[key];
         }
+        if ((!settings.hoverEnabled || !settings.hoverOcrEnabled) && holdingImage) hide();
         applyAppearance();
         if ('uiLanguage' in changes && host) {
             send({ type: 'ui:strings' }).then((result) => {
@@ -435,16 +571,15 @@
 
     const options = { signal: listeners.signal };
     const passive = { signal: listeners.signal, passive: true, capture: true };
-    document.addEventListener('mouseover', onMouseOver, options);
-    document.addEventListener('mouseout', onMouseOut, options);
+    document.addEventListener('mouseover', onMouseMove, passive);
+    document.addEventListener('mouseout', onMouseOut, passive);
     document.addEventListener('mouseup', onMouseUp, options);
     document.addEventListener('mousedown', onMouseDown, options);
     document.addEventListener('keydown', onKeyDown, options);
-    document.addEventListener('mousemove', (event) => {
-        pointer = { x: event.clientX, y: event.clientY };
-    }, passive);
+    document.addEventListener('keyup', onKeyUp, options);
+    document.addEventListener('mousemove', onMouseMove, passive);
     window.addEventListener('scroll', onScroll, passive);
-    window.addEventListener('resize', () => visible && hide(), options);
+    window.addEventListener('resize', onScroll, options);
 
     chrome.runtime.onMessage.addListener(onMessage);
     chrome.storage.onChanged.addListener(onStorageChanged);

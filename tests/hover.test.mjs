@@ -1,0 +1,159 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import { runInNewContext } from 'node:vm';
+import { validImageSource } from '../ocr/service.js';
+
+const script = await readFile(new URL('../content/translate.js', import.meta.url), 'utf8');
+
+class Element {
+    constructor(tag, attrs = {}) {
+        this.tag = tag;
+        this.attrs = attrs;
+        this.dataset = {};
+        this.style = { removeProperty() {} };
+        this.classList = { remove() {} };
+        this.isConnected = true;
+    }
+    matches(selector) { return selector.split(', ').includes(this.tag); }
+    closest(selector) { return this.matches(selector) ? this : null; }
+    getRootNode() { return this.root || {}; }
+    getBoundingClientRect() { return { width: 320, height: 120 }; }
+    getAttribute(name) { return this.attrs[name]; }
+    setAttribute() {}
+    attachShadow() { return new Element(); }
+    querySelector() { return new Element(); }
+    addEventListener() {}
+    append() {}
+}
+
+class ImageElement extends Element {
+    constructor() {
+        super('img', { alt: 'Alternative label' });
+        this.complete = true;
+        this.naturalWidth = 320;
+        this.naturalHeight = 120;
+        this.currentSrc = 'https://example.test/image.png';
+    }
+}
+
+async function fixture(settings = {}) {
+    const events = new Map();
+    const requests = [];
+    const timers = new Map();
+    let nextTimer = 0;
+    class ShadowRoot {}
+    const document = {
+        documentElement: new Element('html'),
+        createElement: (tag) => new Element(tag),
+        addEventListener: (type, callback) => events.set(type, callback)
+    };
+    runInNewContext(script, {
+        AbortController, document, Element, ShadowRoot,
+        SVGElement: class extends Element {},
+        SVGSVGElement: class extends Element {},
+        HTMLImageElement: ImageElement,
+        HTMLCanvasElement: class extends Element {},
+        HTMLVideoElement: class extends Element {},
+        Node: { TEXT_NODE: 3 },
+        location: { origin: 'https://example.test', pathname: '/' },
+        window: { addEventListener() {} },
+        getComputedStyle: (node, pseudo) => ({
+            content: pseudo === '::before' && node.generated || 'none', backgroundImage: 'none'
+        }),
+        setTimeout: (callback, delay) => {
+            timers.set(++nextTimer, { callback, delay });
+            return nextTimer;
+        },
+        clearTimeout: (timer) => timers.delete(timer),
+        chrome: {
+            runtime: {
+                onMessage: { addListener() {} },
+                async sendMessage(message) {
+                    requests.push(message);
+                    if (message.type === 'ocr:recognize') return { text: 'Recognized text' };
+                }
+            },
+            storage: {
+                sync: { get: async () => settings },
+                onChanged: { addListener() {} }
+            }
+        }
+    });
+    await Promise.resolve();
+    await Promise.resolve();
+    return {
+        requests,
+        ShadowRoot,
+        move(element) {
+            events.get('mousemove')({ clientX: 40, clientY: 40, composedPath: () => [element] });
+        },
+        key(type, key) { events.get(type)({ key }); },
+        async trigger(delay) {
+            for (const [id, timer] of timers) {
+                if (timer.delay !== delay) continue;
+                timers.delete(id);
+                timer.callback();
+            }
+            for (let i = 0; i < 5; i++) await Promise.resolve();
+        }
+    };
+}
+
+const translated = ({ requests }) => requests.filter(({ type }) => type === 'translate').map(({ text }) => text);
+const ocr = ({ requests }) => requests.filter(({ type }) => type === 'ocr:recognize').map(({ source }) => source);
+
+test('hover reads text rendered after the pointer arrives inside a shadow root', async () => {
+    const f = await fixture();
+    const host = new Element('custom-widget');
+    const inner = new Element('span');
+    inner.root = Object.assign(new f.ShadowRoot(), { host, elementFromPoint: () => inner });
+    host.shadowRoot = inner.root;
+    f.move(host);
+    inner.innerText = 'Dynamically rendered';
+    await f.trigger(2000);
+    assert.deepEqual(translated(f), ['Dynamically rendered']);
+    assert.deepEqual(ocr(f), []);
+});
+
+test('hover reads CSS-generated text without OCR', async () => {
+    const f = await fixture();
+    const target = new Element('div');
+    target.generated = '"Generated text"';
+    f.move(target);
+    await f.trigger(2000);
+    assert.deepEqual(translated(f), ['Generated text']);
+    assert.deepEqual(ocr(f), []);
+});
+
+test('default image hover reads the alt label, without OCR', async () => {
+    const f = await fixture();
+    f.move(new ImageElement());
+    await f.trigger(2000);
+    assert.deepEqual(ocr(f), []);
+    assert.deepEqual(translated(f), ['Alternative label']);
+});
+
+test('opt-in image OCR respects the modifier and translates recognized text', async () => {
+    const f = await fixture({ hoverOcrEnabled: true, hoverModifier: 'alt' });
+    f.move(new ImageElement());
+    await f.trigger(2000);
+    f.key('keydown', 'Alt');
+    f.key('keyup', 'Alt');
+    await f.trigger(120);
+    assert.deepEqual(ocr(f), []);
+    f.key('keydown', 'Alt');
+    await f.trigger(120);
+    assert.deepEqual(ocr(f), ['https://example.test/image.png']);
+    assert.deepEqual(translated(f), ['Recognized text']);
+});
+
+test('image OCR rejects non-image data, privileged URLs and mixed content', () => {
+    assert.equal(validImageSource('data:image/png;base64,Yg==', true), true);
+    assert.equal(validImageSource('https://example.test/logo.png', true), true);
+    assert.equal(validImageSource('http://example.test/logo.png', false), true);
+    for (const source of ['data:text/html,<p>text</p>', 'file:///image.png', 'http://example.test/logo.png',
+        'https://user:pass@example.test/image.png', 'chrome-extension://id/image.png']) {
+        assert.equal(validImageSource(source, true), false, source);
+    }
+});

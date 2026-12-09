@@ -203,6 +203,18 @@
   "opt_hover": {
     "message": "Traduire au survol"
   },
+  "opt_ocr": {
+    "message": "Reconnaissance du texte des images au survol"
+  },
+  "opt_ocr_help": {
+    "message": "Désactivée par défaut. Le texte des images est reconnu localement selon le déclenchement défini ci-dessus."
+  },
+  "opt_ocr_language": {
+    "message": "Langue du texte de l’image"
+  },
+  "ocr_recognizing": {
+    "message": "Reconnaissance du texte de l’image"
+  },
   "opt_hover_help": {
     "message": "Affiche la traduction lorsque le pointeur s'arrête sur un bloc de texte."
   },

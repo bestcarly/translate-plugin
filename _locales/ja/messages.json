@@ -203,6 +203,18 @@
   "opt_hover": {
     "message": "ホバーで翻訳"
   },
+  "opt_ocr": {
+    "message": "ホバー時に画像の文字を認識"
+  },
+  "opt_ocr_help": {
+    "message": "既定ではオフです。上のホバー設定に従って、画像の文字を端末内で認識します。"
+  },
+  "opt_ocr_language": {
+    "message": "画像内の文字の言語"
+  },
+  "ocr_recognizing": {
+    "message": "画像の文字を認識中"
+  },
   "opt_hover_help": {
     "message": "ポインターをテキストの上で止めると訳文を表示します。"
   },

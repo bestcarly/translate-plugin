@@ -5,6 +5,7 @@ import { describeError } from './shared/errors.js';
 import { detectLanguage, sameLanguage, languageLabel, promptName } from './shared/languages.js';
 import { addHistory, findCached } from './shared/history.js';
 import { addBookmark, updateBookmark } from './shared/bookmarks.js';
+import { recognizeImage } from './ocr/service.js';
 
 const MENU_TRANSLATE = 'translate-selection';
 const MENU_BOOKMARK = 'bookmark-page';
@@ -178,11 +179,20 @@ chrome.contextMenus.onClicked.addListener(async (info, tab) => {
 
 const handlers = {
     translate: handleTranslate,
+    'ocr:recognize': async (request, sender) => {
+        if (!sender.tab) return null;
+        const { hoverEnabled, hoverOcrEnabled, hoverOcrLanguage } = await getSettings();
+        if (!hoverEnabled || !hoverOcrEnabled) return null;
+        return withKeepAlive(() => recognizeImage(
+            request.source, (sender.url || '').startsWith('https:'), hoverOcrLanguage
+        ));
+    },
     'ui:strings': () => ({
         copy: t('copy'),
         copied: t('copied'),
         close: t('close'),
         translating: t('translating'),
+        recognizing: t('ocr_recognizing'),
         openSettings: t('open_settings')
     }),
     'open:options': () => {

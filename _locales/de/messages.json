@@ -203,6 +203,18 @@
   "opt_hover": {
     "message": "Beim Überfahren übersetzen"
   },
+  "opt_ocr": {
+    "message": "Texterkennung in Bildern beim Darüberfahren"
+  },
+  "opt_ocr_help": {
+    "message": "Standardmäßig aus. Nutzt den obigen Auslöser, um Bildtext lokal zu erkennen."
+  },
+  "opt_ocr_language": {
+    "message": "Sprache des Bildtexts"
+  },
+  "ocr_recognizing": {
+    "message": "Bildtext wird erkannt"
+  },
   "opt_hover_help": {
     "message": "Zeigt die Übersetzung an, wenn der Mauszeiger auf einem Textblock ruht."
   },

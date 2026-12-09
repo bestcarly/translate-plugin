@@ -203,6 +203,18 @@
   "opt_hover": {
     "message": "Traducir al pasar el cursor"
   },
+  "opt_ocr": {
+    "message": "OCR en imágenes al pasar el cursor"
+  },
+  "opt_ocr_help": {
+    "message": "Desactivado por defecto. Reconoce el texto de las imágenes localmente con la activación configurada arriba."
+  },
+  "opt_ocr_language": {
+    "message": "Idioma del texto de la imagen"
+  },
+  "ocr_recognizing": {
+    "message": "Reconociendo texto en la imagen"
+  },
   "opt_hover_help": {
     "message": "Muestra la traducción cuando el cursor se detiene sobre un bloque de texto."
   },

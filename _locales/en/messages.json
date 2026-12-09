@@ -203,6 +203,18 @@
   "opt_hover": {
     "message": "Translate on hover"
   },
+  "opt_ocr": {
+    "message": "Image OCR on hover"
+  },
+  "opt_ocr_help": {
+    "message": "Off by default. Recognizes text in images locally using the hover trigger above."
+  },
+  "opt_ocr_language": {
+    "message": "Image text language"
+  },
+  "ocr_recognizing": {
+    "message": "Reading image text"
+  },
   "opt_hover_help": {
     "message": "Show the translation when the pointer rests on a block of text."
   },
