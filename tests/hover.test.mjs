@@ -80,6 +80,7 @@ async function fixture(settings = {}, imageType = 'image/png', rasterData, trans
     };
     runInNewContext(script, {
         AbortController, AbortSignal, Blob, URL, document, Element, ShadowRoot,
+        MutationObserver: class { observe() {} disconnect() {} },
         FileReader: class {
             async readAsDataURL(blob) {
                 this.result = 'data:' + blob.type + ';base64,' + Buffer.from(await blob.arrayBuffer()).toString('base64');

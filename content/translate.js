@@ -4,6 +4,7 @@
     const MAX_FETCHED_IMAGE_BYTES = MAX_OCR_SOURCE_LENGTH * 3 / 4 - 32;
     const EDITABLE = 'input, textarea, select, [contenteditable=""], [contenteditable="true"], [contenteditable="plaintext-only"]';
     const NOT_HOVERABLE = `${EDITABLE}, script, style, noscript, audio, iframe, pre`;
+    const TOP_LAYER = 'dialog:modal, :popover-open';
     const LAYOUT_CONTAINERS = 'html, body, main, article, section, nav';
     const MODIFIER_FLAG = { alt: 'altKey', ctrl: 'ctrlKey', shift: 'shiftKey' };
     const MODIFIER_KEY = { alt: 'Alt', ctrl: 'Control', shift: 'Shift' };
@@ -186,6 +187,7 @@
     function build() {
         host = el('div');
         host.setAttribute('data-translate-ai', '');
+        host.setAttribute('popover', 'manual');
         host.style.cssText = 'all: initial; position: fixed; top: 0; left: 0; z-index: 2147483647;';
         const root = host.attachShadow({ mode: 'closed' });
         const style = el('style');
@@ -217,7 +219,6 @@
             if (visible?.trigger === 'hover') scheduleHide();
         });
 
-        document.documentElement.append(host);
         applyStrings();
         applyAppearance();
         send({ type: 'ui:strings' }).then((result) => {
@@ -225,6 +226,20 @@
             strings = result;
             applyStrings();
         });
+    }
+
+    function mount(origin) {
+        let parent = document.documentElement;
+        for (let node = origin; node; node = composedParent(node)) {
+            if (!node.matches(TOP_LAYER)) continue;
+            parent = node;
+            break;
+        }
+        if (host.parentNode !== parent) parent.append(host);
+        try {
+            if (host.matches(':popover-open')) host.hidePopover();
+            host.showPopover();
+        } catch {}
     }
 
     function place() {
@@ -326,8 +341,9 @@
         }, 1200);
     }
 
-    async function run(text, rect, trigger, force = false, image = null) {
+    async function run(text, rect, trigger, origin, force = false, image = null) {
         if (!host) build();
+        mount(origin);
         const id = ++sequence;
         clearTimeout(hideTimer);
         clearTimeout(loadingTimer);
@@ -629,7 +645,7 @@
         const rect = box.height <= 160
             ? box
             : { left: pointer.x, top: pointer.y - 12, bottom: pointer.y + 16, width: 0, height: 28 };
-        run(text, rect, 'hover', false, image);
+        run(text, rect, 'hover', target, false, image);
     }
 
     function onMouseMove(event) {
@@ -679,21 +695,45 @@
         clearTimeout(hoverTimer);
     }
 
-    function translateSelection() {
+    function editable(node) {
+        for (let item = node; item; item = composedParent(item)) {
+            if (item.isContentEditable || item.matches(EDITABLE)) return true;
+        }
+        return false;
+    }
+
+    function focused() {
+        let active = document.activeElement;
+        for (let root; active && (root = active.shadowRoot || chrome.dom?.openOrClosedShadowRoot(active));) {
+            if (!root.activeElement) break;
+            active = root.activeElement;
+        }
+        return active;
+    }
+
+    function translateSelection(hit, x, y) {
         const selection = getSelection();
-        if (!selection || selection.isCollapsed || !selection.rangeCount) return;
+        if (!selection?.rangeCount) return;
         const text = selection.toString().trim();
         if (!usable(text) || visible?.text === text) return;
         const anchor = selection.anchorNode;
-        const parent = anchor?.nodeType === Node.ELEMENT_NODE ? anchor : anchor?.parentElement;
-        if (parent?.closest(EDITABLE)) return;
+        let origin = anchor?.nodeType === Node.ELEMENT_NODE ? anchor : anchor?.parentElement;
+        let rect = selection.getRangeAt(0).getBoundingClientRect();
+        if (selection.isCollapsed) {
+            if (editable(focused())) return;
+            if (hit instanceof Element) origin = hit;
+            rect = { left: x, top: y - 12, bottom: y + 16, width: 0, height: 28 };
+        }
+        if (editable(origin)) return;
         clearTimeout(hoverTimer);
-        run(text, selection.getRangeAt(0).getBoundingClientRect(), 'selection');
+        run(text, rect, 'selection', origin);
     }
 
     function onMouseUp(event) {
         if (!settings.selectionEnabled || event.button !== 0 || event.target === host) return;
-        setTimeout(translateSelection, 10);
+        const hit = event.composedPath()[0];
+        const { clientX, clientY } = event;
+        setTimeout(() => translateSelection(hit, clientX, clientY), 10);
     }
 
     function onMouseDown(event) {
@@ -715,7 +755,7 @@
             if (!rect || (!rect.width && !rect.height)) {
                 rect = { left: window.innerWidth / 2, top: 72, bottom: 72, width: 0, height: 0 };
             }
-            run(text, rect, 'menu', true);
+            run(text, rect, 'menu', selection?.anchorNode?.parentElement, true);
         }
         sendResponse({ ok: true });
     }
@@ -737,16 +777,23 @@
     }
 
     const options = { signal: listeners.signal };
+    const capture = { signal: listeners.signal, capture: true };
     const passive = { signal: listeners.signal, passive: true, capture: true };
-    document.addEventListener('mouseover', onMouseMove, passive);
-    document.addEventListener('mouseout', onMouseOut, passive);
-    document.addEventListener('mouseup', onMouseUp, options);
-    document.addEventListener('mousedown', onMouseDown, options);
-    document.addEventListener('keydown', onKeyDown, options);
-    document.addEventListener('keyup', onKeyUp, options);
-    document.addEventListener('mousemove', onMouseMove, passive);
-    window.addEventListener('scroll', onScroll, passive);
-    window.addEventListener('resize', onScroll, options);
+    function listen() {
+        document.addEventListener('mouseover', onMouseMove, passive);
+        document.addEventListener('mouseout', onMouseOut, passive);
+        document.addEventListener('mouseup', onMouseUp, capture);
+        document.addEventListener('mousedown', onMouseDown, capture);
+        document.addEventListener('keydown', onKeyDown, options);
+        document.addEventListener('keyup', onKeyUp, options);
+        document.addEventListener('mousemove', onMouseMove, passive);
+        window.addEventListener('scroll', onScroll, passive);
+        window.addEventListener('resize', onScroll, options);
+    }
+    listen();
+    const rewritten = new MutationObserver(listen);
+    rewritten.observe(document, { childList: true });
+    listeners.signal.addEventListener('abort', () => rewritten.disconnect());
 
     chrome.runtime.onMessage.addListener(onMessage);
     chrome.storage.onChanged.addListener(onStorageChanged);
