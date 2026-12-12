@@ -520,5 +520,20 @@
   },
   "err_generic": {
     "message": "發生錯誤：$1"
+  },
+  "provider_apple": {
+    "message": "Apple 翻譯（本機）"
+  },
+  "opt_apple_help": {
+    "message": "使用 Apple 翻譯在本機完成翻譯，無需 API Key 或網路服務。可在 Translate-AI App 或「系統設定 > 一般 > 語言與地區 > 翻譯語言」中下載語言。使用此服務時不會自動為書籤產生標籤。"
+  },
+  "err_apple_language": {
+    "message": "Apple 翻譯暫時無法翻譯這組語言。請在 Translate-AI App 中下載對應語言，或改用其他服務。"
+  },
+  "err_apple_os": {
+    "message": "Apple 翻譯需要 macOS 26 或以上版本。"
+  },
+  "opt_ocr_help_safari": {
+    "message": "預設關閉。開啟後，依所選懸停方式以本機的 Apple Vision 辨識圖片文字，無需安裝任何元件。"
   }
 }

@@ -75,7 +75,7 @@ async function run() {
         if (!isConfigured(current)) throw new LLMError('not_configured');
         const translation = await translate(
             llmConfig(current),
-            { text, to: promptName(to), from: from === 'auto' ? null : promptName(from) },
+            { text, to: promptName(to), from: from === 'auto' ? null : promptName(from), source: from, target: to },
             { signal: controller.signal, onText: (partial) => { output.textContent = partial; } }
         );
         output.textContent = translation;

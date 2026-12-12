@@ -1,5 +1,5 @@
 import { boot } from '../shared/boot.js';
-import { getSettings, setSettings, resetSettings, llmConfig, isConfigured } from '../shared/settings.js';
+import { getSettings, setSettings, resetSettings, llmConfig, isConfigured, isSafari } from '../shared/settings.js';
 import { t, uiLocale, UI_LANGUAGES } from '../shared/i18n.js';
 import { translate, listModels, LLMError } from '../shared/llm.js';
 import { describeError } from '../shared/errors.js';
@@ -60,8 +60,9 @@ function writeControl(el, value) {
 }
 
 function refresh() {
+    const provider = llmConfig(settings).provider;
     for (const el of document.querySelectorAll('[data-provider]')) {
-        el.hidden = el.dataset.provider !== settings.provider;
+        el.hidden = !el.dataset.provider.split(' ').includes(provider);
     }
     $('#hoverOptions').hidden = !settings.hoverEnabled;
     for (const el of document.querySelectorAll('[data-hover-auto]')) {
@@ -161,7 +162,9 @@ async function testConnection() {
         const started = performance.now();
         const reply = await translate(llmConfig(current), {
             text: 'Hello, world!',
-            to: promptName(current.pageTargetLanguage)
+            to: promptName(current.pageTargetLanguage),
+            source: 'en',
+            target: current.pageTargetLanguage
         });
         result.dataset.state = 'ok';
         result.textContent = t('test_ok', Math.round(performance.now() - started), reply);
@@ -198,7 +201,7 @@ async function checkOcrHost() {
 }
 
 async function bindOcrInstall() {
-    if (!isMac) return;
+    if (!isMac || isSafari()) return;
     const files = ['install.sh', 'ocr.swift'].map(async (name) => {
         const response = await fetch(chrome.runtime.getURL(`native/macos/${name}`));
         if (!response.ok) throw new Error(name);
@@ -230,6 +233,9 @@ watchSections();
 
 $('#version').textContent = `v${chrome.runtime.getManifest().version}`;
 $('#ocrExtensionId').textContent = chrome.runtime.id;
+$('#ocrHost').hidden = isSafari();
+$('#providerApple').hidden = !isSafari();
+if (isSafari()) $('[data-i18n="opt_ocr_help"]').textContent = t('opt_ocr_help_safari');
 $('#ocrCheck').addEventListener('click', checkOcrHost);
 bindOcrInstall();
 if (settings.hoverOcrEnabled) checkOcrHost();

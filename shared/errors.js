@@ -10,7 +10,9 @@ const KEYS = {
     not_found: 'err_not_found',
     rate_limit: 'err_rate_limit',
     empty: 'err_empty',
-    aborted: 'err_aborted'
+    aborted: 'err_aborted',
+    apple_language: 'err_apple_language',
+    apple_os: 'err_apple_os'
 };
 
 export function describeError(error) {

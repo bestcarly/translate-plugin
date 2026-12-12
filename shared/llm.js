@@ -173,7 +173,23 @@ export async function chat(config, messages, { signal, onText, temperature = 0.3
     }
 }
 
-export async function translate(config, { text, to, from }, { signal, onText } = {}) {
+async function translateApple({ text, source, target }, onText) {
+    let reply;
+    try {
+        reply = await chrome.runtime.sendNativeMessage('application.id', { type: 'translate', text, source, target });
+    } catch (error) {
+        throw new LLMError('network', error?.message || '');
+    }
+    if (reply?.ok !== true || typeof reply.text !== 'string') {
+        throw new LLMError(reply?.code === 'os' ? 'apple_os' : 'apple_language', reply?.detail || '');
+    }
+    if (!reply.text.trim()) throw new LLMError('empty');
+    onText?.(reply.text);
+    return reply.text;
+}
+
+export async function translate(config, { text, to, from, source, target }, { signal, onText } = {}) {
+    if (config.provider === 'apple') return translateApple({ text, source, target }, onText);
     const system = [
         `You are a translation engine. Translate the text inside the <source> tags into ${to}.`,
         from ? `The source language is ${from}.` : 'Detect the source language automatically.',

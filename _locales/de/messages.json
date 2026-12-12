@@ -520,5 +520,20 @@
   },
   "err_generic": {
     "message": "Etwas ist schiefgelaufen: $1"
+  },
+  "provider_apple": {
+    "message": "Apple (auf dem Gerät)"
+  },
+  "opt_apple_help": {
+    "message": "Übersetzt auf diesem Mac mit Apple Übersetzen, ohne API-Schlüssel oder Netzwerkdienst. Sprachen lassen sich in der Translate-AI-App oder unter Systemeinstellungen > Allgemein > Sprache & Region > Übersetzungssprachen laden. Lesezeichen werden mit diesem Dienst nicht automatisch getaggt."
+  },
+  "err_apple_language": {
+    "message": "Apple Übersetzen kann dieses Sprachpaar noch nicht übersetzen. Lade es in der Translate-AI-App oder wähle einen anderen Dienst."
+  },
+  "err_apple_os": {
+    "message": "Apple Übersetzen erfordert macOS 26 oder neuer."
+  },
+  "opt_ocr_help_safari": {
+    "message": "Standardmäßig aus. Erkennt Bildtext auf diesem Mac mit Apple Vision und dem gewählten Auslöser. Keine Installation nötig."
   }
 }

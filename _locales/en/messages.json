@@ -520,5 +520,20 @@
   },
   "err_generic": {
     "message": "Something went wrong: $1"
+  },
+  "provider_apple": {
+    "message": "Apple (on device)"
+  },
+  "opt_apple_help": {
+    "message": "Translates on this Mac with Apple Translation. No API key or network service is needed. Download language pairs in the Translate-AI app or in System Settings > General > Language & Region > Translation Languages. Page bookmarks are not tagged automatically with this service."
+  },
+  "err_apple_language": {
+    "message": "Apple Translation cannot translate this language pair yet. Download it in the Translate-AI app, or pick another service."
+  },
+  "err_apple_os": {
+    "message": "Apple Translation needs macOS 26 or later."
+  },
+  "opt_ocr_help_safari": {
+    "message": "Off by default. Reads images on this Mac with Apple Vision using the selected hover trigger. Nothing to install."
   }
 }

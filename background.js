@@ -47,7 +47,11 @@ async function withKeepAlive(task) {
     }
 }
 
-function notify(message) {
+function notify(message, tab) {
+    if (!chrome.notifications) {
+        chrome.tabs.sendMessage(tab.id, { type: 'notice', text: message }, { frameId: 0 }).catch(() => {});
+        return;
+    }
     chrome.notifications.create({
         type: 'basic',
         iconUrl: chrome.runtime.getURL('assets/icon-128.png'),
@@ -83,7 +87,7 @@ async function handleTranslate(request) {
 
     const translation = await withKeepAlive(() => translate(
         llmConfig(settings),
-        { text, to: promptName(to) },
+        { text, to: promptName(to), source: detected, target: to },
         { onText: () => {} }
     ));
     if (settings.historyEnabled) {
@@ -175,7 +179,7 @@ chrome.contextMenus.onClicked.addListener(async (info, tab) => {
         await translateSelectionInTab(info, tab);
     } else if (info.menuItemId === MENU_BOOKMARK) {
         const link = info.linkUrl ? { url: info.linkUrl, text: info.selectionText } : null;
-        notify(t(`bookmark_${await bookmarkTab(tab, link)}`));
+        notify(t(`bookmark_${await bookmarkTab(tab, link)}`), tab);
     }
 });
 

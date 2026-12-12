@@ -30,6 +30,7 @@
                     <div class="segmented">
                         <label><input type="radio" name="provider" value="openai" data-setting="provider"><span data-i18n="provider_openai"></span></label>
                         <label><input type="radio" name="provider" value="ollama" data-setting="provider"><span>Ollama</span></label>
+                        <label id="providerApple" hidden><input type="radio" name="provider" value="apple" data-setting="provider"><span data-i18n="provider_apple"></span></label>
                     </div>
                 </div>
 
@@ -80,7 +81,9 @@
                     </div>
                 </div>
 
-                <div class="row">
+                <p class="desc" data-provider="apple" data-i18n="opt_apple_help"></p>
+
+                <div class="row" data-provider="openai ollama">
                     <span class="label">
                         <b data-i18n="opt_max_tokens"></b>
                         <small data-i18n="opt_max_tokens_help"></small>
@@ -152,7 +155,7 @@
                         <span class="label"><b data-i18n="opt_ocr_language"></b></span>
                         <select class="select auto" id="hoverOcrLanguage" data-setting="hoverOcrLanguage"></select>
                     </label>
-                    <div class="row">
+                    <div class="row" id="ocrHost">
                         <span class="label">
                             <b data-i18n="ocr_host"></b>
                             <small id="ocrStatus" aria-live="polite"></small>

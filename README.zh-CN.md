@@ -93,6 +93,25 @@ npm run build
 
 从源码打包需要 Node.js 22 或更高版本。如果下载的是已打包的扩展 zip 文件，解压后直接选择解压目录。首次安装会自动打开设置页。
 
+### macOS 上的 Safari
+
+同一套扩展也提供原生的 Safari 网页扩展版本，由一个小型 macOS App 承载。需要 macOS 15+、Safari 18+ 和 Xcode。
+
+```bash
+npm run build:safari
+open safari/build/Build/Products/Release/Translate-AI.app
+```
+
+1. 在 Safari 中打开「设置 > 高级」，勾选「显示网页开发者功能」。
+2. 打开「设置 > 开发者」，勾选「允许未签名的扩展」。Safari 会要求输入密码，并且每次退出后都会重置该选项。想省去这一步，可以先在 Xcode 中登录 Apple 账号，再带上团队 ID 构建：`DEVELOPMENT_TEAM=<团队 ID> npm run build:safari`，免费的个人团队即可。
+3. 打开「设置 > 扩展」，启用 Translate-AI，并允许它在需要翻译的网站上运行。
+
+Safari 版的不同之处：
+
+- 图片 OCR 是内置的：扩展直接调用 Apple Vision，无需安装助手。
+- 在 OpenAI 兼容和 Ollama 之外，多了第三种服务「Apple 翻译（本机）」。它在 macOS 26+ 上使用 Apple 的 Translation 框架，无需 API Key；在 Translate-AI App 中下载语言后可离线使用。书签自动标签仍然需要模型服务。
+- Safari 没有侧边栏和通知 API，因此 Cookie 检查器在标签页中打开，书签保存结果直接显示在页面里。
+
 ### 安装可选的 macOS OCR 助手
 
 1. 使用 macOS 13 或更高版本。如尚未安装 Apple 命令行工具，运行 `xcode-select --install`。

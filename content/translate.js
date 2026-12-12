@@ -1,4 +1,6 @@
 (() => {
+    if (globalThis.translateAiLoaded) return;
+    globalThis.translateAiLoaded = true;
     const MAX_TEXT = 2000;
     const MAX_OCR_SOURCE_LENGTH = 8 * 1024 * 1024;
     const MAX_FETCHED_IMAGE_BYTES = MAX_OCR_SOURCE_LENGTH * 3 / 4 - 32;
@@ -747,6 +749,22 @@
     }
 
     function onMessage(message, sender, sendResponse) {
+        if (message?.type === 'notice' && typeof message.text === 'string') {
+            if (!host) build();
+            mount();
+            sequence++;
+            clearTimeout(hideTimer);
+            clearTimeout(loadingTimer);
+            anchorRect = { left: window.innerWidth / 2, top: 72, bottom: 72, width: 0, height: 0 };
+            visible = { text: message.text, trigger: 'hover' };
+            showSource('');
+            bodyEl.className = 'body';
+            bodyEl.textContent = message.text;
+            barEl.hidden = true;
+            reveal();
+            hideTimer = setTimeout(hide, 2400);
+            return;
+        }
         if (message?.type !== 'translate-selection') return;
         const selection = getSelection();
         const text = (message.text || selection?.toString() || '').trim().slice(0, MAX_TEXT);

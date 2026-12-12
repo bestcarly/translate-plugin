@@ -34,6 +34,10 @@ export const DEFAULTS = Object.freeze({
     historyEnabled: true
 });
 
+export function isSafari() {
+    return Boolean(globalThis.chrome?.runtime?.getURL?.('').startsWith('safari-web-extension:'));
+}
+
 export async function getSettings() {
     const [sync, local] = await Promise.all([chrome.storage.sync.get(null), chrome.storage.local.get(API_KEY)]);
     const settings = { ...DEFAULTS };
@@ -76,6 +80,9 @@ export function onSettingsChanged(callback) {
 }
 
 export function llmConfig(settings) {
+    if (settings.provider === 'apple' && isSafari()) {
+        return { provider: 'apple', endpoint: '', apiKey: '', model: 'Apple Translation', maxTokens: DEFAULTS.maxTokens };
+    }
     const ollama = settings.provider === 'ollama';
     return {
         provider: ollama ? 'ollama' : 'openai',
@@ -97,6 +104,7 @@ export function isLocalEndpoint(url) {
 
 export function isConfigured(settings) {
     const config = llmConfig(settings);
+    if (config.provider === 'apple') return true;
     if (!config.endpoint || !config.model) return false;
     return config.provider === 'ollama' || Boolean(config.apiKey) || isLocalEndpoint(config.endpoint);
 }

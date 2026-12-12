@@ -520,5 +520,20 @@
   },
   "err_generic": {
     "message": "エラーが発生しました：$1"
+  },
+  "provider_apple": {
+    "message": "Apple 翻訳（デバイス上）"
+  },
+  "opt_apple_help": {
+    "message": "Apple の翻訳機能を使ってこの Mac 上で翻訳します。API キーやネットワークサービスは不要です。言語は Translate-AI アプリ、または「システム設定 > 一般 > 言語と地域 > 翻訳言語」でダウンロードできます。このサービスではブックマークのタグは自動生成されません。"
+  },
+  "err_apple_language": {
+    "message": "Apple 翻訳はこの言語の組み合わせをまだ翻訳できません。Translate-AI アプリで言語をダウンロードするか、別のサービスを選択してください。"
+  },
+  "err_apple_os": {
+    "message": "Apple 翻訳には macOS 26 以降が必要です。"
+  },
+  "opt_ocr_help_safari": {
+    "message": "既定ではオフです。選択したホバー操作に従い、この Mac の Apple Vision で画像内の文字を認識します。インストールは不要です。"
   }
 }

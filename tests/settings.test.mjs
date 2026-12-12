@@ -108,3 +108,12 @@ test('no secrets are shipped in the default settings', () => {
     assert.equal('apiKey' in DEFAULTS, false);
     assert.equal(/sk-[a-z0-9]{16,}/i.test(JSON.stringify(DEFAULTS)), false);
 });
+
+test('Apple Translation is only offered inside Safari', () => {
+    const apple = { ...DEFAULTS, apiKey: 'k', provider: 'apple' };
+    installChrome().runtime = { getURL: () => 'chrome-extension://abc/' };
+    assert.equal(llmConfig(apple).provider, 'openai');
+    installChrome().runtime = { getURL: () => 'safari-web-extension://abc/' };
+    assert.equal(llmConfig(apple).provider, 'apple');
+    assert.equal(isConfigured({ ...apple, apiKey: '' }), true);
+});

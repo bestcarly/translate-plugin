@@ -112,3 +112,18 @@ test('parses page analysis defensively', () => {
     assert.deepEqual(parseAnalysis('{"tags":"x","sentiment":"angry"}'), { tags: [], sentiment: 'neutral' });
     assert.deepEqual(parseAnalysis('no json here'), { tags: [], sentiment: 'neutral' });
 });
+
+test('Apple Translation goes through the native app with language codes', async () => {
+    const sent = [];
+    let answer = { ok: true, text: '你好' };
+    globalThis.chrome = { runtime: { sendNativeMessage: async (id, message) => (sent.push(message), answer) } };
+    const partial = [];
+    const request = { text: 'Hello', to: 'Simplified Chinese', source: 'en', target: 'zh-CN' };
+    assert.equal(await translate({ provider: 'apple' }, request, { onText: (text) => partial.push(text) }), '你好');
+    assert.deepEqual(sent, [{ type: 'translate', text: 'Hello', source: 'en', target: 'zh-CN' }]);
+    assert.deepEqual(partial, ['你好']);
+    answer = { ok: false, code: 'language' };
+    await assert.rejects(translate({ provider: 'apple' }, request), { code: 'apple_language' });
+    answer = { ok: false, code: 'os' };
+    await assert.rejects(translate({ provider: 'apple' }, request), { code: 'apple_os' });
+});

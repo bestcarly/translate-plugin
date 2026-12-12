@@ -520,5 +520,20 @@
   },
   "err_generic": {
     "message": "Une erreur s'est produite : $1"
+  },
+  "provider_apple": {
+    "message": "Apple (sur l’appareil)"
+  },
+  "opt_apple_help": {
+    "message": "Traduit sur ce Mac avec Apple Traduction, sans clé API ni service réseau. Téléchargez les langues dans l’app Translate-AI ou dans Réglages Système > Général > Langue et région > Langues de traduction. Les signets ne sont pas étiquetés automatiquement avec ce service."
+  },
+  "err_apple_language": {
+    "message": "Apple Traduction ne peut pas encore traduire cette paire de langues. Téléchargez-la dans l’app Translate-AI ou choisissez un autre service."
+  },
+  "err_apple_os": {
+    "message": "Apple Traduction nécessite macOS 26 ou version ultérieure."
+  },
+  "opt_ocr_help_safari": {
+    "message": "Désactivée par défaut. Le texte est reconnu sur ce Mac avec Apple Vision et le déclenchement choisi. Rien à installer."
   }
 }

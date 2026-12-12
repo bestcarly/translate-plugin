@@ -3,7 +3,7 @@ import { join, extname } from 'node:path';
 
 const root = new URL('..', import.meta.url).pathname;
 const localesDir = join(root, '_locales');
-const SKIP_DIRS = new Set(['_locales', 'dist', 'node_modules', 'tests', 'tools', '.git', '.omc', '.claude', '.vscode']);
+const SKIP_DIRS = new Set(['_locales', 'dist', 'safari', 'node_modules', 'tests', 'tools', '.git', '.omc', '.claude', '.vscode']);
 const MAX_DESCRIPTION = 132;
 
 const load = (locale) => JSON.parse(readFileSync(join(localesDir, locale, 'messages.json'), 'utf8'));

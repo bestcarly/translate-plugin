@@ -107,6 +107,25 @@ Then:
 
 Building from source requires Node.js 22+. If you downloaded a packaged extension zip, extract it and select the extracted folder. The settings page opens automatically after the first installation.
 
+### Safari on macOS
+
+The same extension ships as a native Safari Web Extension, wrapped in a small macOS app. It requires macOS 15+, Safari 18+, and Xcode.
+
+```bash
+npm run build:safari
+open safari/build/Build/Products/Release/Translate-AI.app
+```
+
+1. In Safari, open **Settings > Advanced** and enable **Show features for web developers**.
+2. Open **Settings > Developer** and enable **Allow unsigned extensions**. Safari asks for your password and resets this option each time it quits. To skip this step, sign in to Xcode with your Apple Account and build with your team ID instead: `DEVELOPMENT_TEAM=<team id> npm run build:safari`. A free personal team works.
+3. Open **Settings > Extensions**, enable **Translate-AI**, and allow it on the websites you want to translate.
+
+What is different in Safari:
+
+- Image OCR is built in. The extension calls Apple Vision directly, so there is no helper to install.
+- **Apple (on device)** is available as a third service next to OpenAI-compatible and Ollama. It uses Apple's Translation framework on macOS 26+, needs no API key, and works offline once the language pair is downloaded from the Translate-AI app. Automatic bookmark tags still need a model service.
+- The cookie inspector opens in a tab, and bookmark confirmations appear in the page instead of a system notification, because Safari has no side panel or notifications API.
+
 ### Optional macOS OCR helper
 
 1. On macOS 13 or later, install Apple's Command Line Tools if needed: `xcode-select --install`.

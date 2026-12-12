@@ -6,6 +6,7 @@
   "license": "MIT",
   "scripts": {
     "build": "node tools/build.mjs",
+    "build:safari": "node tools/build.mjs --safari && if [ -n \"$DEVELOPMENT_TEAM\" ]; then set -- -allowProvisioningUpdates DEVELOPMENT_TEAM=\"$DEVELOPMENT_TEAM\"; else set -- CODE_SIGN_IDENTITY=-; fi && xcodebuild -project safari/Translate-AI.xcodeproj -scheme Translate-AI -configuration Release -derivedDataPath safari/build -quiet \"$@\" build",
     "test": "node --test \"tests/*.test.mjs\"",
     "check": "node tools/check-locales.mjs"
   }

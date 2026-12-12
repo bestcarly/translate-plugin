@@ -520,5 +520,20 @@
   },
   "err_generic": {
     "message": "문제가 발생했습니다: $1"
+  },
+  "provider_apple": {
+    "message": "Apple 번역(기기 내)"
+  },
+  "opt_apple_help": {
+    "message": "Apple 번역으로 이 Mac에서 번역합니다. API 키나 네트워크 서비스가 필요하지 않습니다. 언어는 Translate-AI 앱 또는 시스템 설정 > 일반 > 언어 및 지역 > 번역 언어에서 다운로드할 수 있습니다. 이 서비스에서는 북마크 태그가 자동으로 생성되지 않습니다."
+  },
+  "err_apple_language": {
+    "message": "Apple 번역이 아직 이 언어 쌍을 번역할 수 없습니다. Translate-AI 앱에서 언어를 다운로드하거나 다른 서비스를 선택하세요."
+  },
+  "err_apple_os": {
+    "message": "Apple 번역은 macOS 26 이상이 필요합니다."
+  },
+  "opt_ocr_help_safari": {
+    "message": "기본적으로 꺼져 있습니다. 선택한 마우스 오버 방식으로 이 Mac의 Apple Vision을 사용해 이미지 문자를 인식합니다. 별도 설치가 필요 없습니다."
   }
 }

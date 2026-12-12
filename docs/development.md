@@ -19,6 +19,15 @@ Translate-AI is a Manifest V3 browser extension written in plain HTML, CSS, and 
 
 The project has no npm dependencies, framework, telemetry, or remote code. The build copies extension runtime files into `dist/`.
 
+### Safari
+
+`safari/` holds an Xcode project with two targets: a SwiftUI container app and the Safari Web Extension. The extension's web resources are not committed; `npm run build:safari` generates them into `safari/Translate-AI Extension/Resources/` from the same sources as the Chrome build and then runs `xcodebuild`. It signs ad hoc by default, or with automatic development signing when `DEVELOPMENT_TEAM` is set to a team ID from an Apple Account added in Xcode.
+
+- `tools/build.mjs --safari` rewrites the manifest for Safari: it drops the side panel, notifications, and `minimum_chrome_version`, and replaces the module service worker with a non-persistent `background.html` page.
+- Shared code branches on `isSafari()` from `shared/settings.js` or on feature detection, never on a separate copy of a file.
+- `SafariWebExtensionHandler.swift` answers `chrome.runtime.sendNativeMessage`. It serves the same `status` and `recognize` messages as the Chrome OCR helper (`TextRecognizer.swift`, Apple Vision) plus `translate` (`AppleTranslator.swift`, Apple Translation, macOS 26+).
+- The Xcode project lists the top-level entries of `Resources/` one by one. When you add a new top-level runtime file or folder, add it to `runtime` in `tools/build.mjs` and to `safari/Translate-AI.xcodeproj/project.xcproj`.
+
 ## Project structure
 
 ```text
@@ -56,6 +65,7 @@ translate-plugin/
 ├── docs/
 │   ├── development.md        # This guide
 │   └── screenshots/          # README screenshots
+├── safari/                   # Xcode project: SwiftUI app and Safari Web Extension target
 ├── tests/                    # Node test-runner unit tests
 ├── tools/
 │   └── check-locales.mjs     # Locale consistency checker
@@ -83,6 +93,7 @@ Run `npm run build`, then load the generated extension:
 npm test        # run unit tests with the built-in Node test runner
 npm run check   # validate locale keys, placeholders, and references
 npm run build   # package the extension
+npm run build:safari   # build the Safari app (macOS with Xcode)
 ```
 
 The locale checker verifies that:
