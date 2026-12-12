@@ -120,6 +120,14 @@ open safari/build/Build/Products/Release/Translate-AI.app
 2. Open **Settings > Developer** and enable **Allow unsigned extensions**. Safari asks for your password and resets this option each time it quits. To skip this step, sign in to Xcode with your Apple Account and build with your team ID instead: `DEVELOPMENT_TEAM=<team id> npm run build:safari`. A free personal team works.
 3. Open **Settings > Extensions**, enable **Translate-AI**, and allow it on the websites you want to translate.
 
+To share the Safari version, build a disk image:
+
+```bash
+DEVELOPMENT_TEAM=<team id> npm run package:safari   # safari/build/Translate-AI-<version>.dmg
+```
+
+The app is a universal binary for Apple silicon and Intel Macs. It is not notarized unless you sign it with a Developer ID from the paid Apple Developer Program, so on another Mac the recipient has to approve it under **System Settings > Privacy & Security > Open Anyway**, and may also need **Allow unsigned extensions** in Safari.
+
 What is different in Safari:
 
 - Image OCR is built in. The extension calls Apple Vision directly, so there is no helper to install.

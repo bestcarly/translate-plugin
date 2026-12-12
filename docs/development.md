@@ -94,6 +94,7 @@ npm test        # run unit tests with the built-in Node test runner
 npm run check   # validate locale keys, placeholders, and references
 npm run build   # package the extension
 npm run build:safari   # build the Safari app (macOS with Xcode)
+npm run package:safari # build the Safari app and wrap it in a .dmg
 ```
 
 The locale checker verifies that:

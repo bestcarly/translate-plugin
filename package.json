@@ -6,7 +6,8 @@
   "license": "MIT",
   "scripts": {
     "build": "node tools/build.mjs",
-    "build:safari": "node tools/build.mjs --safari && if [ -n \"$DEVELOPMENT_TEAM\" ]; then set -- -allowProvisioningUpdates DEVELOPMENT_TEAM=\"$DEVELOPMENT_TEAM\"; else set -- CODE_SIGN_IDENTITY=-; fi && xcodebuild -project safari/Translate-AI.xcodeproj -scheme Translate-AI -configuration Release -derivedDataPath safari/build -quiet \"$@\" build",
+    "build:safari": "node tools/build.mjs --safari && if [ -n \"$DEVELOPMENT_TEAM\" ]; then set -- -allowProvisioningUpdates DEVELOPMENT_TEAM=\"$DEVELOPMENT_TEAM\"; else set -- CODE_SIGN_IDENTITY=-; fi && xcodebuild -project safari/Translate-AI.xcodeproj -scheme Translate-AI -configuration Release -derivedDataPath safari/build -destination generic/platform=macOS -quiet \"$@\" build",
+    "package:safari": "npm run build:safari && rm -rf safari/build/dmg && mkdir -p safari/build/dmg && cp -R safari/build/Build/Products/Release/Translate-AI.app safari/build/dmg/ && ln -s /Applications safari/build/dmg/Applications && hdiutil create -volname Translate-AI -srcfolder safari/build/dmg -ov -format UDZO -quiet \"safari/build/Translate-AI-$npm_package_version.dmg\" && echo \"Created safari/build/Translate-AI-$npm_package_version.dmg\"",
     "test": "node --test \"tests/*.test.mjs\"",
     "check": "node tools/check-locales.mjs"
   }

@@ -106,6 +106,14 @@ open safari/build/Build/Products/Release/Translate-AI.app
 2. 打开「设置 > 开发者」，勾选「允许未签名的扩展」。Safari 会要求输入密码，并且每次退出后都会重置该选项。想省去这一步，可以先在 Xcode 中登录 Apple 账号，再带上团队 ID 构建：`DEVELOPMENT_TEAM=<团队 ID> npm run build:safari`，免费的个人团队即可。
 3. 打开「设置 > 扩展」，启用 Translate-AI，并允许它在需要翻译的网站上运行。
 
+要把 Safari 版发给别人，可以打包成磁盘映像：
+
+```bash
+DEVELOPMENT_TEAM=<团队 ID> npm run package:safari   # safari/build/Translate-AI-<版本号>.dmg
+```
+
+App 是通用二进制，Apple 芯片和 Intel 的 Mac 都能运行。除非用付费 Apple Developer Program 的 Developer ID 签名并公证，否则它没有经过公证：对方需要在「系统设置 > 隐私与安全性」中点「仍要打开」，并且可能还要在 Safari 中勾选「允许未签名的扩展」。
+
 Safari 版的不同之处：
 
 - 图片 OCR 是内置的：扩展直接调用 Apple Vision，无需安装助手。
